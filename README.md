@@ -1,76 +1,109 @@
-# web-projesi
-Üniversite Öğrencileri İçin Görev Takip Uygulaması
+# 🎓 AkademiPlan — Öğrenci Akademik Görev & Ödev Takip Sistemi
 
-1. Projenin Amacı
+**AkademiPlan**, öğrencilerin tüm akademik sorumluluklarını (ödevler, dönem projeleri, sınav hazırlıkları, laboratuvar raporları ve sunumlar) tek bir ekranda organize etmelerini, son teslim tarihlerini takip etmelerini ve başarı durumlarını canlı istatistiklerle görüntülemelerini sağlayan modern, duyarlı (responsive) ve tam ekran bir web uygulamasıdır.
 
-Bu projenin amacı, üniversite öğrencilerinin ders, ödev ve projelerini düzenli bir şekilde takip edebilmelerini sağlamaktır. Öğrencilerin görevlerini planlamalarına, son teslim tarihlerini takip etmelerine ve tamamladıkları görevleri işaretlemelerine yardımcı olan basit ve kullanışlı bir web uygulaması geliştirmek hedeflenmektedir.
+---
 
-2. Projenin Hedefleri
+## 📌 Projenin Amacı ve Çözdüğü Sorunlar
 
-- Öğrencilerin akademik görevlerini tek bir yerde toplamak.
-- Ödev ve projelerin son teslim tarihlerini takip etmelerini sağlamak.
-- Görevlerin tamamlanma durumunu görüntülemek.
-- Zaman yönetimini ve planlı çalışmayı desteklemek.
-- Kullanıcı dostu ve anlaşılır bir arayüz oluşturmak.
-- HTML, CSS ve JavaScript bilgilerini uygulamalı olarak geliştirmek.
-- Görev bilgilerini Local Storage kullanarak tarayıcıda saklamak.
-- GitHub üzerinden proje geliştirme ve sürüm takibi konusunda deneyim kazanmak.
+Öğrenciler dönem boyunca farklı derslerden çok sayıda ödev, proje ve sınav tarihiyle karşılaşırlar. Bu tarihlerin unutulması veya gecikmesi akademik başarıyı doğrudan olumsuz etkiler. **AkademiPlan** şu üç temel amaç doğrultusunda geliştirilmiştir:
 
-3. Projenin Kapsamı
+1. **Akademik Görevleri Tek Merkezde Toplamak:** Dağınık notlar yerine tüm derslerin görevlerini tek bir arayüzde toplamak.
+2. **Son Teslim Tarihlerini (Deadline) Takip Etmek:** Kalan günleri canlı hesaplayıp geciken ve yaklaşan ödevler için otomatik uyarılar üretmek.
+3. **Akademik Başarı ve Tamamlanma Durumunu Görüntülemek:** Ödevlerin zamanında teslim edilip edilmediğini takip ederek öğrenciyi motive etmek.
 
-Proje, üniversite öğrencilerinin günlük akademik görevlerini yönetebilecekleri temel özelliklere sahip bir web uygulamasıdır.
+---
 
-Uygulamanın ilk sürümünde kullanıcı hesabı, giriş sistemi veya sunucu bağlantısı bulunmayacaktır. Görev bilgileri, tarayıcının Local Storage özelliği kullanılarak saklanacaktır.
+## ✨ Öne Çıkan Özellikler
 
-Proje kapsamında aşağıdaki işlemler gerçekleştirilecektir:
+### 1. 📚 Akademik Görev Yönetimi
+* **Ders Bilgisi:** Her görev için ders adı (*Matematik, Web Tasarımı, Fizik vb.*) tanımlanabilir.
+* **Görev Türleri:** 📝 Ödev, 🚀 Dönem Projesi, 📖 Sınav Hazırlığı, 🔬 Laboratuvar/Rapor ve 🎤 Sunum.
+* **Öncelik Seviyeleri:** 🔴 Yüksek Öncelik, 🟡 Normal Öncelik, 🟢 Düşük Öncelik.
 
-- Yeni görev oluşturma.
-- Mevcut görevleri görüntüleme.
-- Görev bilgilerini düzenleme.
-- İstenmeyen görevleri silme.
-- Görevlere ders adı ve son teslim tarihi ekleme.
-- Görevlerin öncelik seviyelerini belirleme.
-- Tamamlanan görevleri işaretleme.
-- Görev bilgilerini tarayıcıda saklama.
+### 2. 📅 Akıllı Son Teslim Tarihi (Deadline) Takibi
+* Bugünün tarihine göre kalan günleri anlık olarak hesaplar:
+  * 🚨 **"Bugün Son Gün!"** *(Kritik acil uyarı)*
+  * ⏳ **"Yarın Son Gün"** *(Dikkat uyarısı)*
+  * ⏰ **"X gün kaldı"** *(Normal kalan süre)*
+  * ⚠️ **"Gecikti (X gün önce)"** *(Süresi dolmuş ödev vurgusu)*
 
-4. Projenin Temel Özellikleri
+### 3. 🚨 Akademik Uyarı ve Hatırlatma Merkezi
+* Sayfanın üst kısmında dinamik olarak çalışan akıllı bildirim kutuları:
+  * **Kırmızı Gecikme Kartı:** Teslim süresi geçen ödevleri listeler ve tek tıkla filtreleme sunar.
+  * **Sarı Yaklaşan Teslim Kartı:** Önümüzdeki 3 gün içinde teslim edilmesi gerekenleri listeler.
+  * **Yeşil Başarı Kartı:** Geciken veya acil ödev kalmadığında onay bildirimi verir.
 
-1. Görev Ekleme: Kullanıcılar yapmaları gereken ödevleri, projeleri ve diğer akademik görevleri sisteme ekleyebilir.
+### 4. 🏆 Zamanında Teslimat & Canlı İstatistik Paneli
+* 4'lü canlı sayaç sistemi:
+  * 🏆 **Zamanında Teslim:** Son teslim tarihinden önce veya gününde başarıyla tamamlanan ödevler.
+  * ✅ **Toplam Biten:** Teslim edilen genel görev sayısı.
+  * ⏳ **Devam Eden:** Bekleyen aktif akademik görevler.
+  * ⚠️ **Geciken:** Teslim tarihi geçmiş görevler.
+* **Akademik İlerleme Çubuğu:** Tamamlanma yüzdesini (`%75`) ve zamanında bitirme oranını yeşil gradyan animasyonuyla gösterir.
 
-2. Görev Listeleme: Eklenen görevler bir liste hâlinde görüntülenebilir.
+### 5. ✏️ Görev Düzenleme (In-place & Modal Edit)
+* Yanlış yazılan bir görevi düzeltmek için kartın üzerindeki **✏️ Kalem butonuna** tıklayabilir veya başlığa **çift tıklayabilirsiniz**.
+* Açılan modal penceresinden başlık, ders, tür, tarih ve öncelik güncellenebilir.
 
-3. Görev Düzenleme: Kullanıcılar daha önce ekledikleri görevlerin bilgilerini değiştirebilir.
+### 6. 🎉 Başarı Konfetisi Animasyonu
+* Bir ödev başarıyla teslim edildiğinde ekranda renkli konfetiler patlar.
+* Tüm görevler tamamlandığında (%100 başarı) ekstra **Mega Şampiyonluk Konfetisi** patlar.
+* *Not:* Tamamen saf JavaScript ve HTML5 Canvas ile yazılmıştır; harici kütüphane veya internet gerektirmez.
 
-4. Görev Silme: Artık ihtiyaç duyulmayan görevler listeden kaldırılabilir.
+### 7. 🌙 Karanlık Mod (Dark Mode)
+* Sağ üst köşedeki Güneş/Ay butonuyla tek tıkla gece moduna geçiş yapılır. Tercih tarayıcı hafızasında saklanır.
 
-5. Son Teslim Tarihi: Her görev için teslim tarihi belirlenebilir.
+### 8. 💾 LocalStorage Kalıcı Hafıza
+* Sayfa yenilense veya tarayıcı kapatılsa bile tüm ödevler, tamamlanma durumları ve tema ayarı kaybolmaz.
 
-6. Ders Bilgisi: Görevin hangi derse ait olduğu belirtilebilir.
+---
 
-7. Öncelik Belirleme: Görevler düşük, orta veya yüksek öncelikli olarak sınıflandırılabilir.
+## 📁 Proje Dosya Yapısı
 
-8. Tamamlanma Durumu: Kullanıcılar tamamladıkları görevleri işaretleyebilir ve tamamlanan görevleri diğerlerinden ayırt edebilir.
+```
+WEB ARAYUZ/
+│
+├── index.html        # Semantik HTML5 iskeleti, formlar, sayaçlar ve modal pencereleri
+├── style.css         # Modern CSS3 stilleri, CSS değişkenleri, Dark Mode ve responsive kurallar
+├── script.js         # Durum yönetimi, tarih algoritması, konfeti motoru ve LocalStorage mantığı
+├── README.md         # Proje tanıtım ve kullanım kılavuzu
+└── AI_LOG.md         # Yapay zeka ile geliştirme süreci ve sürüm günlüğü
+```
 
-9. Local Storage ile Veri Saklama: Görevler tarayıcıda saklanır ve sayfa yeniden açıldığında tekrar görüntülenebilir.
+---
 
-10. Kullanıcı Dostu Arayüz: Uygulama sade, anlaşılır ve kolay kullanılabilir bir tasarıma sahip olacaktır.
+## 🛠️ Kullanılan Teknolojiler
 
-5. Kullanılacak Teknolojiler
+| Teknoloji | Açıklama |
+| :--- | :--- |
+| **HTML5** | Anlamsal etiketler (`<main>`, `<header>`, `<nav>`, `<section>`, `<dialog>`), Form kontrolleri ve Canvas API |
+| **CSS3** | CSS Değişkenleri (`:root`), Flexbox, CSS Grid, `@keyframes` animasyonları, `backdrop-filter` ve Medya Sorguları |
+| **Vanilla JavaScript (ES6+)** | Sınıflar (`class ConfettiEngine`), Olay Yetkilendirmesi (Event Delegation), Tarih hesaplama mantığı ve LocalStorage API |
+| **Google Fonts** | Plus Jakarta Sans tipografisi |
 
-- HTML: Web sayfasının yapısını oluşturmak için.
-- CSS: Sayfanın tasarımını ve görünümünü düzenlemek için.
-- JavaScript: Görev ekleme, silme, düzenleme ve tamamlama işlemlerini gerçekleştirmek için.
-- Local Storage: Görev verilerini tarayıcıda saklamak için.
-- GitHub: Proje dosyalarını saklamak ve geliştirme sürecini takip etmek için.
+---
 
-6. Projenin Sınırları
+## 🚀 Kurulum ve Çalıştırma
 
-- Uygulamada kullanıcı hesabı ve giriş sistemi bulunmayacaktır.
-- Veriler bir sunucuya veya çevrim içi veritabanına kaydedilmeyecektir.
-- Görevler farklı cihazlar arasında otomatik olarak senkronize edilmeyecektir.
-- İlk sürümde otomatik bildirim ve hatırlatma sistemi bulunmayacaktır.
-- Uygulama öncelikle temel görev yönetimi ihtiyaçlarına odaklanacaktır.
+Projeyi çalıştırmak için hiçbir sunucuya, paket yöneticisine (npm/yarn) veya kuruluma gerek yoktur:
 
-7. Beklenen Sonuç
+1. Proje klasörünü bilgisayarınıza indirin veya açın.
+2. `index.html` dosyasına **çift tıklayarak** herhangi bir modern web tarayıcısında (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari) açın.
+3. Uygulama otomatik olarak örnek akademik görevlerle dolu şekilde açılacaktır.
 
-Proje tamamlandığında üniversite öğrencilerinin görevlerini ekleyebildiği, düzenleyebildiği, silebildiği ve tamamlanma durumlarını takip edebildiği çalışan bir web uygulaması ortaya çıkacaktır. Proje sayesinde temel web geliştirme becerilerinin pekiştirilmesi ve GitHub kullanımının öğrenilmesi de amaçlanmaktadır.
+---
+
+## ⌨️ Kısayollar ve İpuçları
+
+* **Görevi Hızlıca Düzenlemek:** Görev başlığına **çift tıklayın**.
+* **Düzenleme Modalı Kapatma:** Klavyeden `ESC` tuşuna basın veya pencere dışına tıklayın.
+* **Hızlı Görev Ekleme:** Görev metnini yazdıktan sonra doğrudan `Enter` tuşuna basın.
+* **Örnekleri Geri Getirme:** Araç çubuğundaki **"📋 Örnekleri Yükle"** butonuna basarak örnek görevleri sıfırlayabilirsiniz.
+
+---
+
+## 📄 Lisans
+
+Bu proje bir eğitim ve öğrenci asistanı arayüzü çalışması olup herkesin serbestçe öğrenmesi, geliştirmesi ve kullanması için açıktır.
+

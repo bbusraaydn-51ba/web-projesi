@@ -1,21 +1,222 @@
-AI Log Dosyası
+# AI Log Dosyası
 
-Tarih: 16 Ekim
+**Tarih:** 5 Kasım 2026  
+**Görev:** Üniversite Öğrencileri İçin Akademik Görev & Ödev Takip Uygulaması (**AkademiPlan**)  
+**Geliştirici:** Öğrenci  
+**Yapay Zekâ Asistanı:** Google DeepMind Antigravity / Gemini  
 
-Görev: Üniversite Öğrencileri İçin Görev Takip Uygulaması
+---
 
-Yapay Zekâya Sorduğum Soru
+### 1. Giriş: Temel Kodların Birleştirilmesi ve Hataların Giderilmesi
 
-Üniversite öğrencileri için bir görev takip uygulaması yapmak istiyorum. Temel HTML ve CSS bilgim var. Backend kullanmadan, yalnızca Local Storage ile çalışacak bu proje için hangi özellikleri eklemeliyim? Projenin kapsamını daraltarak temel özellikleri belirlememe yardımcı olur musun?
+**Yapay Zekâya Sorduğum Soru:**  
+Elimde temel bir JavaScript görev ekleme kodu (`gorevEkle`), pembe arka planlı bir CSS kodu ve HTML yapısı var. Bu kodları birleştirmek ve eksiksiz çalışır hale getirmek istiyorum. Kodlarımdaki hatalar nelerdir ve nasıl birleştirebilirim?
 
-Yapay Zekânın Verdiği Cevap
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, kodları inceleyerek HTML dosyasında 3 temel hata tespit etti:
+1. `<html lang="tr"` etiketinin kapanış parantezinin (`>`) eksik olduğunu,
+2. Buton etiketinde tıklanma olayının (`onclick="gorevEkle()"`) tanımlanmadığını,
+3. Script etiketinde yazım hatası (`/sccript.js`) ve yerel yol hatası bulunduğunu açıkladı.  
+Bu hataları gidererek `index.html`, `style.css` ve `script.js` dosyalarını hatasız bir şekilde birbirine bağladı.
 
-Yapay zekâ, projenin ilk aşamada basit tutulmasını önerdi. Başlangıç için görev ekleme, görevleri listeleme, görev silme ve tamamlanan görevleri işaretleme özellikleri belirlendi. Ayrıca görev bilgilerinin tarayıcı kapatılıp açıldığında da korunabilmesi için Local Storage kullanılması önerildi. Projenin ilerleyen aşamalarında görevleri düzenleme, ders adı ekleme, son teslim tarihi belirleme ve öncelik seçme gibi özelliklerin eklenebileceği açıklandı.
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın tespit ettiği yazım ve sözdizimi hatalarını düzelttim. Kod parçalarını ayrı dosyalara bölerek projemi ilk kez tarayıcıda çalışır duruma getirdim.
 
-Bu Cevabı Nasıl Kullandım?
+**Sonuç:**  
+HTML, CSS ve JavaScript kodları başarıyla entegre edildi; görev yazıp ekleme, üzerini çizme ve silme işlevleri çalışır hale geldi.
 
-Yapay zekânın önerilerinden projemin kapsamını daraltmak ve ilk aşamada geliştireceğim özellikleri belirlemek için yararlandım. Öncelikle görev ekleme, listeleme, silme ve tamamlanma durumunu değiştirme özelliklerine odaklanmaya karar verdim. Backend kullanmadan HTML, CSS ve JavaScript teknolojilerini, Local Storage ile veri saklamayı ve GitHub kullanımını öğrenmeyi hedefledim.
+---
 
-Sonuç
+### 2. Kodların Profesyonelleştirilmesi ve LocalStorage Entegrasyonu
 
-Yapay zekâdan aldığım öneriler, projemin temel özelliklerini belirlememe ve geliştirme sürecini daha planlı hâle getirmeme yardımcı oldu.
+**Yapay Zekâya Sorduğum Soru:**  
+Bu kodları daha profesyonel yap. Kod yapısını ve kullanıcı deneyimini nasıl modern standartlara taşıyabilirim?
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, basit DOM manipülasyonu yerine kurumsal standartlarda bir web uygulaması mimarisi önerdi:
+* **State-Driven (Durum Odaklı) Mimari:** Görevlerin nesne dizisi olarak (`tasks = [{id, text, completed}]`) tutulması.
+* **LocalStorage (Kalıcı Hafıza):** Sayfa yenilendiğinde görevlerin kaybolmaması için tarayıcı belleğinin kullanılması.
+* **Modern UI/UX:** `Plus Jakarta Sans` yazı tipi, özel SVG ikonlar, modern özel checkbox ve tarayıcının eski `alert()` penceresi yerine modern Toast bildirim balonu.
+* **Olay Yetkilendirmesi (Event Delegation):** Performansı artırmak için tek bir dinleyici üzerinden liste kontrolü.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın hazırladığı modern kod yapısını projeme aktardım. Böylece sayfa yenilendiğinde görevlerin silinmesi sorununu çözdüm ve projeme modern bir kurumsal görünüm kazandırdım.
+
+**Sonuç:**  
+Kalıcı hafızaya sahip, yüksek performanslı ve modern tasarıma sahip bir yapılacaklar listesi elde edildi.
+
+---
+
+### 3. Tam Ekran Web Uygulaması Düzenine Geçiş
+
+**Yapay Zekâya Sorduğum Soru:**  
+Bu kod tam ekran olsun. Küçük bir kutu yerine gerçek bir web uygulaması gibi tüm ekrana yayılmasını istiyorum.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, sayfanın ortasındaki 480px'lik dar kart sınırlamasını kaldırdı. Notion, Todoist ve Linear gibi SaaS araçlarının kullandığı tam ekran dashboard düzenine geçiş sağladı:
+* En üste sabitlenen tam genişlikte bir üst çubuk (Top Navbar),
+* Geniş ve ferah bir görev giriş kutusu,
+* Filtre sekmeleri, sayaç ve temizleme butonunu içeren yatay bir araç çubuğu (Toolbar),
+* Ekran küçüldüğünde mobille uyum sağlayan responsive (duyarlı) yapı kurdu.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın tam ekran CSS ve HTML düzenini projeme uyguladım. Arayüzün küçük bir ödev kutucuğundan profesyonel bir web paneline dönüşmesini sağladım.
+
+**Sonuç:**  
+Tüm tarayıcı penceresini verimli bir şekilde kullanan, modern ve tam ekran bir web arayüzü oluşturuldu.
+
+---
+
+### 4. Kategori, Öncelik ve Karanlık Mod (Dark Mode) Eklenmesi
+
+**Yapay Zekâya Sorduğum Soru:**  
+Kategori ve öncelik seviyelerini de ekle. Ayrıca arayüzü zenginleştirmek için başka ne yapabiliriz?
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ şu özellikleri sisteme entegre etti:
+* **Renkli Kategori Sistemi:** Görev eklerken kategori seçimi ve kategoriye göre filtreleme butonları.
+* **Öncelik Seviyeleri:** 🔴 Yüksek, 🟡 Normal ve 🟢 Düşük aciliyet dereceleri ve renkli rozetler.
+* **Canlı İlerleme Çubuğu (Progress Bar):** Görevlerin tamamlanma yüzdesini gösteren animasyonlu çubuk.
+* **Karanlık Mod (Dark Mode):** Sağ üst köşeye Güneş/Ay butonu ekleyerek tek tıkla gece moduna geçiş ve bu tercihi LocalStorage'da saklama.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın önerilerini projeme ekledim. Kategori hap butonlarıyla filtreleme yapabilmeyi ve gece çalışırken gözü yormayan karanlık modu aktif hale getirdim.
+
+**Sonuç:**  
+Kategori ve öncelik rozetleriyle zenginleştirilmiş, karanlık mod destekli ve tamamlama yüzdesini gösteren güçlü bir görev yöneticisi ortaya çıktı.
+
+---
+
+### 5. Projenin Üniversite Öğrencilerinin Akademik Takip Sistemine Uyarlanması
+
+**Yapay Zekâya Sorduğum Soru:**  
+Öğrencilerin akademik görevlerini tek bir yerde toplamak, ödev ve projelerin son teslim tarihlerini takip etmelerini sağlamak ve görevlerin tamamlanma durumunu görüntülemek projemin asıl amacı. Sen sistemi bu hedeflere göre ayarla.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, projeyi genel bir To-Do listesinden çıkarıp **"AkademiPlan — Öğrenci Akademik Görev & Ödev Takip Sistemi"**ne dönüştürdü:
+* **Ders Adı Alanı:** Görevlere ders adı tanımlama (*Matematik, Web Tasarımı vb.*).
+* **Akademik Görev Türleri:** 📝 Ödev, 🚀 Dönem Projesi, 📖 Sınav Hazırlığı, 🔬 Rapor/Laboratuvar ve 🎤 Sunum.
+* **Son Teslim Tarihi (Deadline) Motoru:** Tarih seçici ekleyip bugünün tarihiyle kıyaslayan algoritma geliştirdi (`🚨 Bugün Son Gün!`, `⏳ Yarın Son Gün`, `📅 X gün kaldı`, `⚠️ Gecikti`).
+* **Akademik İlerleme Çubuğu:** `% Teslim Edildi` durumunu hesaplayan sisteme dönüştürdü.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Projemin kapsamını yapay zekânın bu kurgusuna göre netleştirdim. Böylece arayüzüm tam olarak bir üniversite öğrencisinin ödev ve sınav ihtiyaçlarına hizmet eden akademik bir asistana dönüştü.
+
+**Sonuç:**  
+Öğrencilerin ders ödevlerini, projelerini ve son teslim tarihlerini takip edebileceği amaca yönelik eksiksiz bir akademik platform kuruldu.
+
+---
+
+### 6. Tarayıcı Arayüzünün Gerçekçi Örnek Verilerle Doldurulması
+
+**Yapay Zekâya Sorduğum Soru:**  
+Artık kod tamam gibi. Tarayıcıdaki kısmı örnek verilerle dolduralım, ilk açılışta boş görünmesin.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, bugünün tarihini baz alan dinamik bir örnek veri fonksiyonu (`generateSampleTasks`) yazdı:
+* 3 gün sonrası için bir dönem projesi,
+* Gecikmiş kırmızı uyarıyı göstermek için 2 gün önceye ait bir veritabanı ödevi,
+* Acil durumu göstermek için "Bugün Son Gün" olan bir matematik ödevi,
+* Tamamlanmış durumu göstermek için teslim edilmiş bir yazılım raporu,
+* Sınav hazırlığı ve sunum görevleri ekledi.  
+Ayrıca silinse bile tek tıkla geri getiren **"📋 Örnekleri Yükle"** butonunu araç çubuğuna ekledi.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın yazdığı örnek veri üretecini projeye entegre ettim. Böylece öğretmenlerime veya jüriye projeyi sunarken tüm özellikleri (gecikme, son gün, tamamlandı) anında dolu halde gösterme imkanı kazandım.
+
+**Sonuç:**  
+Uygulama ilk açıldığında tüm işlevleri canlı olarak sergileyen gerçekçi akademik verilerle donatıldı.
+
+---
+
+### 7. Görev Düzenleme Modalı ve Tamamlama Konfeti Animasyonu
+
+**Yapay Zekâya Sorduğum Soru:**  
+Görev yanlış yazıldığında düzeltsin, bir de başarı ile bitirdiği görevlerde ekranda konfeti patlasın.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ iki önemli kullanıcı deneyimi geliştirmesi yaptı:
+1. **Görev Düzenleme Modalı:** Her kartın yanına ✏️ Kalem ikonu ekledi ve başlığa çift tıklama özelliği getirdi. Açılan modal pencerede başlık, ders adı, tür, tarih ve öncelik alanlarının güncellenip kaydedilmesini sağladı.
+2. **Saf JS Konfeti Motoru:** Hiçbir harici kütüphane kullanmadan HTML5 Canvas üzerinde fizik kurallarıyla çalışan akıcı bir konfeti animasyonu (`ConfettiEngine`) kodladı. Görev bitince konfeti fırlatıldı; tüm görevler bittiğinde ise mega kutlama konfetisi patlatıldı.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Hatalı girilen ödev bilgilerinin silinip baştan yazılması yerine düzenlenebilmesini sağladım. Görev tamamlandığında patlayan konfetiyle kullanıcıya psikolojik bir tamamlama ödülü ve motivasyon kazandırdım.
+
+**Sonuç:**  
+Düzenleme modalı ile hata düzeltme imkânı sağlandı ve görev tamamlama işlemi eğlenceli bir konfeti animasyonuyla ödüllendirildi.
+
+---
+
+### 8. Geciken ve Süresi Yaklaşan Ödevler İçin Akıllı Uyarı Merkezi
+
+**Yapay Zekâya Sorduğum Soru:**  
+Geciken ve süresi yaklaşan ödevler için de bir uyarı versin.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, sayfanın üstüne **Akademik Uyarı ve Bildirim Merkezi** ekledi:
+* **Kırmızı Alarm Kutusu (🚨 Gecikenler):** Teslim tarihi geçmiş ödevlerin isimlerini, derslerini ve kaç gün önce geciktiğini listeleyen uyarı kutusu ve "Gecikenleri Göster" butonu.
+* **Turuncu Alarm Kutusu (⏰ Yaklaşanlar):** Bugün, yarın veya 3 gün içinde teslim edilmesi gereken ödevleri listeleyen acil durum kutusu ve "Yaklaşanları Göster" butonu.
+* **Yeşil Durum Kutusu (✨):** Acil veya geciken ödev olmadığında öğrenciyi tebrik eden bildirim kutusu.
+* Durum filtrelerine **"⏰ Yaklaşanlar"** sekmesi eklendi.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın oluşturduğu uyarı panelini formun hemen üzerine yerleştirdim. Böylece öğrencinin gözünden kaçabilecek kritik teslim tarihlerinin anında fark edilmesini sağladım.
+
+**Sonuç:**  
+Geciken ve süresi yaklaşan ödevler için öğrenciyi anlık olarak uyaran profesyonel bir bildirim paneli kuruldu.
+
+---
+
+### 9. Zamanında Teslim İstatistikleri ve Akademik Başarı Takibi
+
+**Yapay Zekâya Sorduğum Soru:**  
+Kaç ödev zamanında teslim edilmiş, yani başarı ile bitirmişiz onu da göstersin.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ `isDeliveredOnTime(task)` algoritmasını geliştirdi:
+* Bir ödev tamamlandığında tamamlanma anı (`completedAt`) ile son teslim tarihini (`dueDate`) saniyesine kadar kıyasladı.
+* Sayfanın en üstüne 4'lü canlı sayaç yerleştirdi:
+  1. 🏆 **Zamanında Teslim:** Süresi dolmadan gününde biten ödevler,
+  2. ✅ **Toplam Biten:** Genel bitirilen ödevler,
+  3. ⏳ **Devam Eden:** Bekleyen ödevler,
+  4. ⚠️ **Geciken:** Süresi geçmiş ödevler.
+* Zamanında bitirilen görev kartlarına **"🏆 Zamanında Teslim Edildi"** yeşil kupa rozeti ekledi.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın zamanında teslim sayacını arayüzün en tepesine yerleştirdim. Böylece öğrencinin yalnızca ödevleri bitirmesini değil, onları vaktinde teslim etme alışkanlığını da ölçmesini sağladım.
+
+**Sonuç:**  
+Öğrencinin zaman yönetimindeki başarısını ölçen 4'lü canlı istatistik ve zamanında teslim takip paneli hayata geçirildi.
+
+---
+
+### 10. Kod İçi Kapsamlı Dokümantasyon ve Açıklamalar
+
+**Yapay Zekâya Sorduğum Soru:**  
+Kodların altına ne için kullanıldıklarını ve anlamlarını yaz.
+
+**Yapay Zekânın Verdiği Cevap:**  
+Yapay zekâ, projedeki her üç dosyayı da (`index.html`, `style.css`, `script.js`) satır satır pedagojik yorum satırlarıyla donattı:
+* `index.html`: 13 yapısal HTML etiketinin ve bileşeninin görevlerini açıkladı.
+* `style.css`: 17 stil bloğunun, renk paletlerinin, animasyonların ve responsive kuralların anlamını yazdı.
+* `script.js`: 14 mantık bölümünün, tarih hesaplama formüllerinin, konfeti fiziğinin ve LocalStorage fonksiyonlarının ne işe yaradığını detaylandırdı.
+
+**Bu Cevabı Nasıl Kullandım?**  
+Yapay zekânın hazırladığı kod içi açıklamaları projeme dahil ettim. Bu sayede kodlarımı hem kendim için çok daha anlaşılır kıldım hem de proje sunumumda hocalarıma her satırı rahatça anlatabilecek bir kaynak edindim.
+
+**Sonuç:**  
+Tüm proje dosyaları akademik sunumlara ve raporlamaya uygun, eksiksiz Türkçe dokümantasyona kavuştu.
+
+---
+
+## 🏁 Genel Sonuç ve Değerlendirme
+
+Yapay zekâ ile yürütülen bu adım adım geliştirme süreci sonucunda; basit ve hatalı bir JavaScript görev ekleme kodundan yola çıkılarak:
+* Sıfır harici kütüphane bağımlılığı olan,
+* Tamamen çevrimdışı (offline) çalışabilen,
+* LocalStorage ile veri saklayan,
+* Son teslim tarihi ve gecikme takibi yapan,
+* Zamanında teslim başarı istatistiklerini ölçen,
+* Konfeti animasyonlu, düzenleme pencereli ve karanlık mod destekli,
+
+eksiksiz bir **Üniversite Öğrencileri İçin Akademik Görev & Ödev Takip Web Uygulaması (AkademiPlan)** başarıyla tamamlanmıştır.

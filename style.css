@@ -1,0 +1,1285 @@
+/* ==========================================================================
+   AKADEMİPLAN - ÖĞRENCİ AKADEMİK GÖREV & ÖDEV TAKİP SİSTEMİ
+   CSS Tasarım ve Stil Dosyası (style.css)
+   ==========================================================================
+   Bu dosya, uygulamanın tüm görsel tasarımını, renklerini, yazı tiplerini,
+   karanlık/aydınlık mod değişkenlerini ve mobil uyumluluğunu yönetir.
+*/
+
+/* ==========================================================================
+   1. CSS DEĞİŞKENLERİ VE TEMA RENK PALETİ
+   ==========================================================================
+   Tek bir yerden tüm sayfanın renklerini ve stil değerlerini yönetmeyi sağlar.
+*/
+:root {
+    /* Ana Vurgu Rengi: İndigo Mavisi (Butonlar, aktif sekmeler, ikon arka planları) */
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-light: #eef2ff;
+
+    /* Tehlike & Silme Rengi: Kırmızı (Gecikmiş ödevler, sil butonları) */
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --danger-light: #fef2f2;
+
+    /* Uyarı Rengi: Amber / Sarı (Yaklaşan teslimatlar, orta öncelik) */
+    --warning: #f59e0b;
+    --warning-hover: #d97706;
+    --warning-light: #fffbeb;
+
+    /* Başarı Rengi: Zümrüt Yeşili (Zamanında teslim edilenler, tamamlanma çubuğu) */
+    --success: #10b981;
+    --success-light: #ecfdf5;
+
+    /* Aydınlık Mod Yüzey ve Yazı Renkleri */
+    --bg-page: #f8fafc;          /* Sayfa arka plan rengi */
+    --card-bg: #ffffff;          /* Kartların ve formların beyaz arka planı */
+    --navbar-bg: #ffffff;        /* Üst menü çubuğunun rengi */
+    --text-main: #0f172a;        /* Okunabilir koyu metin rengi */
+    --text-muted: #64748b;       /* Açıklama ve ikincil gri metin rengi */
+    --border-color: #e2e8f0;     /* Elemanların etrafındaki ince kenarlık rengi */
+
+    /* Yuvarlatılmış Köşeler (Border Radius) */
+    --radius-lg: 16px;           /* Büyük kartlar ve modal için köşe yuvarlaklığı */
+    --radius-md: 12px;           /* Görev kartları ve formlar için köşe yuvarlaklığı */
+    --radius-sm: 8px;            /* Butonlar ve rozetler için köşe yuvarlaklığı */
+
+    /* Gölgeler (Derinlik Hissi) */
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+
+    /* Animasyon Geçiş Süresi */
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   2. KARANLIK MOD TEMASI (DARK MODE)
+   ==========================================================================
+   HTML etiketine [data-theme="dark"] eklendiğinde devreye giren koyu renk paleti.
+*/
+[data-theme="dark"] {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --primary-light: rgba(99, 102, 241, 0.15);
+    --bg-page: #0b0f19;          /* Gece modu koyu sayfa arka planı */
+    --card-bg: #151c2c;          /* Gece modu kart arka planı */
+    --navbar-bg: #111827;        /* Gece modu üst çubuk rengi */
+    --text-main: #f8fafc;        /* Gece modu açık renk yazı */
+    --text-muted: #94a3b8;       /* Gece modu yumuşak gri yazı */
+    --border-color: #242f44;     /* Gece modu koyu kenarlıklar */
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    --shadow-modal: 0 20px 30px -5px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   3. GENEL SIFIRLAMA VE TEMEL SAYFA AYARLARI
+   ==========================================================================
+*/
+* {
+    /* Padding ve kenarlıkların elemanın genişliğine dahil edilmesini sağlar */
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    /* Varsayılan font: Plus Jakarta Sans */
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;      /* Sayfayı dikey eksende dizer */
+    min-height: 100vh;           /* Ekranın en az %100 yüksekliğini kaplar */
+    -webkit-font-smoothing: antialiased; /* Yazıların net ve pürüzsüz görünmesini sağlar */
+    transition: background-color 0.3s ease, color 0.3s ease; /* Tema geçişinde yumuşak renk değişimi */
+}
+
+/* ==========================================================================
+   4. KONFETİ ANİMASYON TUVALİ (CANVAS)
+   ==========================================================================
+   Tıklamaları engellememesi için pointer-events: none ile ayarlanmıştır.
+*/
+.confetti-canvas {
+    position: fixed;             /* Ekrana sabitlenir */
+    top: 0;
+    left: 0;
+    width: 100vw;                /* Tam ekran genişliği */
+    height: 100vh;               /* Tam ekran yüksekliği */
+    pointer-events: none;        /* Tıklamaların altındaki butonlara geçmesini sağlar */
+    z-index: 9999;               /* En üst katmanda görünür */
+}
+
+/* ==========================================================================
+   5. ÜST NAVİGASYON BARI (TOP NAVBAR)
+   ==========================================================================
+*/
+.top-navbar {
+    width: 100%;
+    background-color: var(--navbar-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;            /* Sayfa aşağı kaysa bile en üstte yapışık kalır */
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.nav-container {
+    max-width: 1200px;           /* İçeriğin çok geniş ekranlarda dağılmasını engeller */
+    margin: 0 auto;              /* Yatayda ortalar */
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between; /* Logo solda, tarih ve tema sağda */
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Logo Simgesi Kutusu */
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+}
+
+/* "Öğrenci Asistanı" Rozeti */
+.badge {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid var(--border-color);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-right .subtitle {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* Karanlık Mod Geçiş Butonu */
+.theme-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    font-size: 1.1rem;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.05);      /* Üzerine gelince hafif büyüme efekti */
+    border-color: var(--primary);
+}
+
+/* Gündüz modunda ay simgesi, Gece modunda güneş simgesi gösterimi */
+.sun-icon { display: none; }
+.moon-icon { display: inline-block; }
+
+[data-theme="dark"] .sun-icon { display: inline-block; }
+[data-theme="dark"] .moon-icon { display: none; }
+
+/* ==========================================================================
+   6. ANA ÇALIŞMA ALANI (MAIN WORKSPACE)
+   ==========================================================================
+*/
+.main-workspace {
+    flex: 1;                     /* Kalan tüm dikey alanı doldurur */
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px;
+}
+
+.workspace-container {
+    width: 100%;
+    max-width: 960px;            /* Rahat ve ergonomik okuma genişliği */
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Sayfa Başlığı ve Açıklama Metni */
+.page-title-area {
+    margin-bottom: 22px;
+}
+
+.page-title-area h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.page-title-area p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   7. AKADEMİK İSTATİSTİK KARTLARI (STATS GRID)
+   ==========================================================================
+   Zamanında teslim, toplam biten, devam eden ve geciken ödevleri gösteren 4'lü ızgara.
+*/
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 eşit sütun */
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px); /* Üzerine gelince hafif yukarı kalkış efekti */
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-number {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-main);
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 3px;
+}
+
+/* Zamanında Teslim Kartı (Yeşil Vurgu) */
+.stat-ontime {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, var(--card-bg) 0%, rgba(16, 185, 129, 0.05) 100%);
+}
+.stat-ontime .stat-number {
+    color: var(--success);
+}
+
+/* Toplam Biten Kartı (İndigo Vurgu) */
+.stat-completed {
+    border-color: rgba(79, 70, 229, 0.4);
+    background: linear-gradient(135deg, var(--card-bg) 0%, rgba(79, 70, 229, 0.05) 100%);
+}
+.stat-completed .stat-number {
+    color: var(--primary);
+}
+
+/* Devam Eden Kartı (Sarı Vurgu) */
+.stat-pending {
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, var(--card-bg) 0%, rgba(245, 158, 11, 0.05) 100%);
+}
+.stat-pending .stat-number {
+    color: var(--warning);
+}
+
+/* Geciken Kartı (Kırmızı Vurgu) */
+.stat-overdue {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: linear-gradient(135deg, var(--card-bg) 0%, rgba(239, 68, 68, 0.05) 100%);
+}
+.stat-overdue .stat-number {
+    color: var(--danger);
+}
+
+/* ==========================================================================
+   8. AKADEMİK İLERLEME KARTI (PROGRESS BAR)
+   ==========================================================================
+*/
+.progress-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.progress-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-main);
+}
+
+.progress-percent {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* İlerleme Çubuğunun Arka Plan Yolu */
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: var(--border-color);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Dolan İlerleme Çubuğu (Gradyan Renk ve Yumuşak Animasyon) */
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, #10b981 100%);
+    border-radius: 20px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   9. AKADEMİK UYARI VE BİLDİRİM MERKEZİ (ALERTS CENTER)
+   ==========================================================================
+   Geciken ve süresi yaklaşan ödevlerin kartları burada gösterilir.
+*/
+.alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.alert-box {
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.alert-box-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex: 1;
+}
+
+.alert-box-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.alert-box-text h4 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.alert-box-text p {
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.alert-items-list {
+    margin-top: 6px;
+    padding-left: 18px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+/* Kırmızı Gecikme Uyarısı */
+.alert-box.alert-danger {
+    background-color: #fef2f2;
+    border: 1.5px solid #fecaca;
+    color: #991b1b;
+}
+
+.alert-box.alert-danger .alert-box-text h4 {
+    color: #b91c1c;
+}
+
+.alert-box.alert-danger .alert-action-btn {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.alert-box.alert-danger .alert-action-btn:hover {
+    background-color: #b91c1c;
+}
+
+/* Sarı / Turuncu Süresi Yaklaşan Uyarısı */
+.alert-box.alert-warning {
+    background-color: #fffbeb;
+    border: 1.5px solid #fde68a;
+    color: #92400e;
+}
+
+.alert-box.alert-warning .alert-box-text h4 {
+    color: #b45309;
+}
+
+.alert-box.alert-warning .alert-action-btn {
+    background-color: #d97706;
+    color: #ffffff;
+}
+
+.alert-box.alert-warning .alert-action-btn:hover {
+    background-color: #b45309;
+}
+
+/* Yeşil Tebrik / Her Şey Yolunda Durumu */
+.alert-box.alert-success {
+    background-color: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    color: #166534;
+}
+
+.alert-action-btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+    align-self: center;
+}
+
+/* Dark Mode İçin Uyarı Renkleri */
+[data-theme="dark"] .alert-box.alert-danger {
+    background-color: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+[data-theme="dark"] .alert-box.alert-danger .alert-box-text h4 {
+    color: #f87171;
+}
+
+[data-theme="dark"] .alert-box.alert-warning {
+    background-color: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fde047;
+}
+[data-theme="dark"] .alert-box.alert-warning .alert-box-text h4 {
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .alert-box.alert-success {
+    background-color: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+}
+
+/* ==========================================================================
+   10. GÖREV EKLEME FORMU
+   ==========================================================================
+*/
+.task-form {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Form Alanlarının 4 Sütunlu Izgarası */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+/* Görev Başlığı Kutusunun Tüm Satırı Kaplaması */
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-size: 0.92rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-group input:focus, 
+.form-group select:focus {
+    border-color: var(--primary);
+    background-color: var(--card-bg);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* Görev Ekle Butonu */
+.submit-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.submit-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   11. TOOLBAR VE FİLTRE SEKMELERİ
+   ==========================================================================
+*/
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-nav {
+    display: flex;
+    gap: 6px;
+    background-color: var(--border-color);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    background: transparent;
+    border: none;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filter-tab:hover {
+    color: var(--text-main);
+}
+
+/* Aktif Seçili Sekme */
+.filter-tab.active {
+    background-color: var(--card-bg);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-counter {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Örnek Verileri Yükle Butonu */
+.secondary-action-btn {
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-color);
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.secondary-action-btn:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+}
+
+/* Tamamlananları Temizle Butonu */
+.clear-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.clear-btn:hover {
+    color: var(--danger);
+}
+
+/* ==========================================================================
+   12. TÜR FİLTRE HAPLARI (PILLS)
+   ==========================================================================
+*/
+.category-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.category-filter-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cat-pill {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.cat-pill:hover {
+    border-color: var(--primary);
+    color: var(--text-main);
+    transform: translateY(-1px);
+}
+
+.cat-pill.active {
+    background-color: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+/* ==========================================================================
+   13. AKADEMİK GÖREV KARTLARI (TASK CARDS)
+   ==========================================================================
+*/
+.task-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    background-color: var(--card-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+    animation: fadeIn 0.2s ease-out;
+}
+
+.task-item:hover {
+    border-color: #94a3b8;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Geciken Görev Kartının Kırmızı Vurgusu */
+.task-item.is-overdue {
+    border-color: rgba(239, 68, 68, 0.4);
+    background-color: #fffaf9;
+}
+
+[data-theme="dark"] .task-item.is-overdue {
+    background-color: rgba(239, 68, 68, 0.06);
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* Özel Checkbox (Onay Kutusu) */
+.task-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    outline: none;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.task-checkbox:checked {
+    background-color: #10b981;
+    border-color: #10b981;
+}
+
+.task-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 4px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Görev İçeriği ve Başlık */
+.task-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.task-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.4;
+    word-break: break-word;
+    cursor: pointer;
+}
+
+.task-title:hover {
+    color: var(--primary);
+}
+
+/* Tamamlanan Görevin Üzerini Çizme */
+.task-item.completed .task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* Rozetler Kapsayıcısı */
+.task-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Ders Rozeti */
+.badge-course {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .badge-course {
+    background-color: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+}
+
+/* Görev Türü Rozeti */
+.badge-type {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid transparent;
+}
+
+/* Öncelik Rozetleri (Yüksek / Normal / Düşük) */
+.priority-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.priority-high { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.priority-medium { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.priority-low { background-color: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+
+[data-theme="dark"] .priority-high { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+[data-theme="dark"] .priority-medium { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
+[data-theme="dark"] .priority-low { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+
+/* Son Teslim Tarihi ve Zamanında Teslim Rozetleri */
+.badge-deadline {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.deadline-overdue { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+.deadline-urgent { background-color: #ffedd5; color: #c2410c; border: 1px solid #fb923c; }
+.deadline-warning { background-color: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.deadline-normal { background-color: #f1f5f9; color: #475569; border: 1px solid var(--border-color); }
+.deadline-completed { background-color: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+.deadline-ontime { background-color: #ecfdf5; color: #047857; border: 1px solid #34d399; }
+
+[data-theme="dark"] .deadline-overdue { background-color: rgba(239, 68, 68, 0.25); color: #fca5a5; border-color: #f87171; }
+[data-theme="dark"] .deadline-urgent { background-color: rgba(249, 115, 22, 0.25); color: #fdba74; border-color: #fb923c; }
+[data-theme="dark"] .deadline-warning { background-color: rgba(245, 158, 11, 0.25); color: #fde047; border-color: #fcd34d; }
+[data-theme="dark"] .deadline-normal { background-color: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: #475569; }
+[data-theme="dark"] .deadline-completed { background-color: rgba(16, 185, 129, 0.25); color: #6ee7b7; border-color: #34d399; }
+[data-theme="dark"] .deadline-ontime { background-color: rgba(16, 185, 129, 0.3); color: #a7f3d0; border-color: #10b981; }
+
+/* Kart Aksiyon Butonları (Düzenle & Sil) */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.edit-btn, 
+.delete-btn {
+    opacity: 0.35;
+    background: transparent;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.task-item:hover .edit-btn,
+.task-item:hover .delete-btn {
+    opacity: 1;                  /* Kartın üzerine gelindiğinde butonlar netleşir */
+}
+
+.edit-btn {
+    color: var(--primary);
+}
+
+.edit-btn:hover {
+    background-color: var(--primary-light);
+}
+
+.delete-btn {
+    color: var(--danger);
+}
+
+.delete-btn:hover {
+    background-color: var(--danger-light);
+    color: var(--danger-hover);
+}
+
+/* ==========================================================================
+   14. GÖREV DÜZENLEME MODAL PENCERESİ (MODAL WINDOW)
+   ==========================================================================
+*/
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);  /* Arka planı bulanıklaştıran şık efekt */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-card {
+    background-color: var(--card-bg);
+    width: 100%;
+    max-width: 520px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.modal-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    transition: var(--transition);
+}
+
+.modal-close-btn:hover {
+    color: var(--danger);
+}
+
+.modal-form {
+    padding: 22px 24px;
+}
+
+.modal-form-group {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-form-group label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.modal-form-group input,
+.modal-form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.modal-form-group input:focus,
+.modal-form-group select:focus {
+    border-color: var(--primary);
+    background-color: var(--card-bg);
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-cancel {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-cancel:hover {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+}
+
+.btn-save {
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-save:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+/* Modalı Ekrana Patlatan Açılış Animasyonu */
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ==========================================================================
+   15. BOŞ LİSTE DURUMU (EMPTY STATE)
+   ==========================================================================
+*/
+.empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    background-color: var(--card-bg);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    margin-top: 10px;
+}
+
+.empty-state.visible {
+    display: flex;
+}
+
+.empty-icon {
+    color: var(--border-color);
+    margin-bottom: 16px;
+}
+
+.empty-state h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.empty-state p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 380px;
+}
+
+/* ==========================================================================
+   16. BİLDİRİM BALONU (TOAST NOTIFICATION)
+   ==========================================================================
+*/
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    z-index: 1000;
+}
+
+[data-theme="dark"] .toast {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Yumuşak Giriş Animasyonu */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   17. MOBİL VE TABLET UYUMLULUĞU (RESPONSIVE MEDIA QUERIES)
+   ==========================================================================
+   Ekran 820 pikselin altına indiğinde sütunlar alt alta geçer.
+*/
+@media (max-width: 820px) {
+    .nav-container { padding: 14px 20px; }
+    .main-workspace { padding: 20px 14px; }
+    .page-title-area h1 { font-size: 1.6rem; }
+
+    /* İstatistik kartları mobil cihazlarda 2 sütun olur */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    /* Form girişleri mobil cihazlarda tek sütun olur */
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+    }
+
+    .alert-box {
+        flex-direction: column;
+    }
+
+    .alert-action-btn {
+        align-self: flex-start;
+        margin-top: 8px;
+    }
+
+    .edit-btn, .delete-btn { opacity: 0.9; }
+
+    .toast {
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        text-align: center;
+    }
+}
