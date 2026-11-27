@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- 
+  ==========================================================================
+  AKADEMİPLAN - ÖĞRENCİ AKADEMİK GÖREV & ÖDEV TAKİP SİSTEMİ
+  HTML Yapı Dosyası (index.html)
+  ==========================================================================
+  Bu dosya, web sayfasının tüm iskeletini ve elemanlarını barındırır.
+-->
+<html lang="tr">
+<head>
+    <!-- Karakter kodlaması (Türkçe karakterlerin düzgün görünmesi için UTF-8) -->
+    <meta charset="UTF-8">
+
+    <!-- Mobil cihazlarda sayfanın ekrana tam oturmasını sağlayan responsive ayarı -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tarayıcı sekmesinde görünen sayfa başlığı -->
+    <title>AkademiPlan | Öğrenci Akademik Görev & Ödev Takip Sistemi</title>
+
+    <!-- Modern Google Fontu (Plus Jakarta Sans) bağlantıları -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Harici CSS stil dosyamızı HTML'e bağlayan etiket -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 
+      1. KONFETİ ÇİZİM TUVALİ (CANVAS):
+      Ödev başarıyla tamamlandığında ekranda patlayan renkli konfeti parçacıklarının
+      çizildiği, arka planda saydam duran tam ekran çizim alanı.
+    -->
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+    <!-- 
+      2. ÜST MENÜ ÇUBUĞU (NAVBAR):
+      Sayfanın en üstüne sabitlenen; uygulamanın logosunu, adını,
+      günün tarihini ve karanlık/aydınlık tema butonunu barındıran bölüm.
+    -->
+    <header class="top-navbar">
+        <div class="nav-container">
+            <!-- Sol Kısım: Logo ve Uygulama İsmi -->
+            <div class="brand">
+                <div class="brand-icon">
+                    <!-- Kitap ve ajanda simgesi (Vektörel SVG) -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        <line x1="9" y1="7" x2="15" y2="7"></line>
+                        <line x1="9" y1="11" x2="13" y2="11"></line>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">AkademiPlan</span>
+                    <span class="badge">Öğrenci Asistanı</span>
+                </div>
+            </div>
+
+            <!-- Sağ Kısım: Güncel Tarih ve Karanlık Mod Butonu -->
+            <div class="header-right">
+                <!-- JavaScript buraya otomatik günün tarihini yazar -->
+                <p id="currentDate" class="subtitle">Bugünün Tarihi</p>
+                
+                <!-- Tek tıkla gece moduna geçiş yapan buton -->
+                <button id="themeToggle" class="theme-toggle" aria-label="Temayı Değiştir" title="Temayı Değiştir">
+                    <span class="theme-icon sun-icon">☀️</span>
+                    <span class="theme-icon moon-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 
+      3. ANA ÇALIŞMA ALANI (MAIN WORKSPACE):
+      İstatistikler, ilerleme çubuğu, uyarılar ve görev listesinin bulunduğu ana bölge.
+    -->
+    <main class="main-workspace">
+        <div class="workspace-container">
+            
+            <!-- Karşılama ve Sayfa Başlığı -->
+            <div class="page-title-area">
+                <h1>Akademik Görev & Ödev Takibi</h1>
+                <p>Tüm ders ödevlerinizi, projelerinizi ve sınav hazırlıklarınızı son teslim tarihlerine göre planlayın.</p>
+            </div>
+
+            <!-- 
+              4. AKADEMİK İSTATİSTİK SAYAÇLARI:
+              Öğrencinin zamanında teslim ettiği, toplam biten, devam eden ve
+              geciken ödev sayılarını anlık gösteren 4'lü kart sistemi.
+            -->
+            <div class="stats-grid">
+                <!-- Zamanında ve başarıyla biten ödevler -->
+                <div class="stat-card stat-ontime">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-details">
+                        <span id="onTimeCount" class="stat-number">0</span>
+                        <span class="stat-label">Zamanında Teslim</span>
+                    </div>
+                </div>
+
+                <!-- Genel tamamlanmış ödevler -->
+                <div class="stat-card stat-completed">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-details">
+                        <span id="completedCount" class="stat-number">0</span>
+                        <span class="stat-label">Toplam Biten</span>
+                    </div>
+                </div>
+
+                <!-- Henüz bitmemiş, aktif bekleyen ödevler -->
+                <div class="stat-card stat-pending">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-details">
+                        <span id="pendingCount" class="stat-number">0</span>
+                        <span class="stat-label">Devam Eden</span>
+                    </div>
+                </div>
+
+                <!-- Son teslim tarihi geçmiş olan ödevler -->
+                <div class="stat-card stat-overdue">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-details">
+                        <span id="overdueCount" class="stat-number">0</span>
+                        <span class="stat-label">Geciken</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 
+              5. AKADEMİK İLERLEME ÇUBUĞU (PROGRESS BAR):
+              Ödevlerin yüzde kaçının teslim edildiğini renkli ve animasyonlu olarak gösterir.
+            -->
+            <div class="progress-card">
+                <div class="progress-info">
+                    <div class="progress-label">
+                        <span class="progress-icon">🎓</span>
+                        <span>Akademik Tamamlanma Durumu</span>
+                    </div>
+                    <!-- Yüzdelik ve teslimat sayısı metni (JS ile güncellenir) -->
+                    <span id="progressText" class="progress-percent">%0 (0/0 Teslim Edildi)</span>
+                </div>
+                <div class="progress-track">
+                    <!-- Genişliği görevler tamamlandıkça %0'dan %100'e uzayan yeşil bar -->
+                    <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- 
+              6. AKADEMİK UYARI VE HATIRLATMA MERKEZİ:
+              Geciken ödevler (kırmızı) ve teslim tarihi 3 gün içinde olan acil ödevler (sarı/turuncu)
+              burada otomatik uyarı kartları olarak listelenir.
+            -->
+            <section id="alertsContainer" class="alerts-container" aria-label="Akademik Uyarılar">
+                <!-- JavaScript tarafından dinamik olarak doldurulur -->
+            </section>
+
+            <!-- 
+              7. YENİ GÖREV EKLEME FORMU:
+              Öğrencinin yeni ödev, proje veya sınav görevi girdiği 5 alanlı form.
+            -->
+            <form id="gorevForm" class="task-form">
+                <div class="form-grid">
+                    <!-- 1. Alan: Görev / Ödev Başlığı (Geniş kutu) -->
+                    <div class="form-group full-width">
+                        <input 
+                            type="text" 
+                            id="gorevInput" 
+                            placeholder="Ödev veya proje başlığı (Örn: Veritabanı Normalizasyon Raporu)" 
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <!-- 2. Alan: Ders Adı -->
+                    <div class="form-group">
+                        <input 
+                            type="text" 
+                            id="dersInput" 
+                            placeholder="Ders Adı (Örn: Matematik, Web Tasarım)"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- 3. Alan: Görev Türü Seçimi -->
+                    <div class="form-group">
+                        <select id="turSelect" class="form-select" aria-label="Görev Türü">
+                            <option value="odev" selected>📝 Ödev</option>
+                            <option value="proje">🚀 Dönem Projesi</option>
+                            <option value="sinav">📖 Sınav Hazırlığı</option>
+                            <option value="rapor">🔬 Laboratuvar / Rapor</option>
+                            <option value="sunum">🎤 Sunum</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Alan: Son Teslim Tarihi Seçici -->
+                    <div class="form-group">
+                        <input 
+                            type="date" 
+                            id="tarihInput" 
+                            class="form-select date-input"
+                            title="Son Teslim Tarihi"
+                        >
+                    </div>
+
+                    <!-- 5. Alan: Öncelik Seviyesi Seçimi -->
+                    <div class="form-group">
+                        <select id="oncelikSelect" class="form-select" aria-label="Öncelik Seviyesi">
+                            <option value="high">🔴 Yüksek Öncelik</option>
+                            <option value="medium" selected>🟡 Normal Öncelik</option>
+                            <option value="low">🟢 Düşük Öncelik</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Görevi Kaydetme ve Listeye Ekleme Butonu -->
+                <button type="submit" id="ekleBtn" class="submit-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Görev Ekle</span>
+                </button>
+            </form>
+
+            <!-- 
+              8. KONTROL VE ARAÇ ÇUBUĞU (TOOLBAR):
+              Ödevleri teslim durumlarına göre filtreleyen sekmeler ve toplu işlem butonları.
+            -->
+            <div class="toolbar">
+                <nav class="filter-nav" aria-label="Durum filtreleri">
+                    <button class="filter-tab active" data-filter="all">Tümü</button>
+                    <button class="filter-tab" data-filter="active">Teslim Edilecekler</button>
+                    <button class="filter-tab" data-filter="urgent">⏰ Yaklaşanlar</button>
+                    <button class="filter-tab" data-filter="overdue">🚨 Gecikenler</button>
+                    <button class="filter-tab" data-filter="completed">✅ Teslim Edilenler</button>
+                </nav>
+
+                <div class="toolbar-actions">
+                    <!-- Bekleyen aktif görev sayısı -->
+                    <span id="gorevSayisi" class="task-counter">0 görev</span>
+                    <!-- Örnek akademik verileri yeniden yükleme butonu -->
+                    <button id="ornekYukleBtn" class="secondary-action-btn" type="button" title="Örnek akademik verileri yeniden yükle">📋 Örnekleri Yükle</button>
+                    <!-- Tamamlanmış tüm görevleri listeden silen buton -->
+                    <button id="temizleBtn" class="clear-btn" type="button">Tamamlananları Temizle</button>
+                </div>
+            </div>
+
+            <!-- 
+              9. GÖREV TÜRÜ FİLTRELEME HAPLARI:
+              Yalnızca belirli türdeki görevleri (Ödevler, Projeler vb.) tek tıkla süzen butonlar.
+            -->
+            <div class="category-filter-bar">
+                <span class="category-filter-label">Tür Filtresi:</span>
+                <div class="category-pills">
+                    <button class="cat-pill active" data-type="all">Tümü</button>
+                    <button class="cat-pill" data-type="odev">📝 Ödevler</button>
+                    <button class="cat-pill" data-type="proje">🚀 Projeler</button>
+                    <button class="cat-pill" data-type="sinav">📖 Sınavlar</button>
+                    <button class="cat-pill" data-type="rapor">🔬 Raporlar</button>
+                    <button class="cat-pill" data-type="sunum">🎤 Sunumlar</button>
+                </div>
+            </div>
+
+            <!-- 
+              10. AKADEMİK GÖREV LİSTESİ:
+              JavaScript tarafından oluşturulan görev kartlarının alt alta sıralandığı liste alanı.
+            -->
+            <section class="task-section">
+                <ul id="gorevListesi" class="task-list">
+                    <!-- Dinamik görev kartları JS tarafından buraya aktarılır -->
+                </ul>
+
+                <!-- 
+                  Boş Liste Durumu (Empty State):
+                  Listede hiç görev bulunmadığında kullanıcıyı bilgilendiren kutu.
+                -->
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <h3>Tebrikler! Bekleyen akademik görev yok</h3>
+                    <p>Tüm ödev ve projeleriniz tamamlandı veya seçili kritere uygun görev bulunmuyor.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 
+      11. GÖREV DÜZENLEME MODAL PENCERESİ:
+      Kullanıcı bir görevi yanlış yazdığında kalem butonuna veya başlığa çift tıkladığında açılan,
+      bilgileri yeniden düzenleyip kaydetmesini sağlayan açılır pencere.
+    -->
+    <div id="editModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalBaslik">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalBaslik">✏️ Görevi Düzenle</h3>
+                <button type="button" id="modalKapatBtn" class="modal-close-btn" aria-label="Kapat">&times;</button>
+            </div>
+            <form id="editForm" class="modal-form">
+                <!-- Hangi görevin güncellendiğini hafızada tutan gizli kimlik (ID) -->
+                <input type="hidden" id="editTaskId">
+                
+                <div class="modal-form-group">
+                    <label for="editGorevInput">Ödev / Proje Başlığı</label>
+                    <input type="text" id="editGorevInput" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label for="editDersInput">Ders Adı</label>
+                    <input type="text" id="editDersInput">
+                </div>
+
+                <div class="modal-grid">
+                    <div class="modal-form-group">
+                        <label for="editTurSelect">Görev Türü</label>
+                        <select id="editTurSelect" class="form-select">
+                            <option value="odev">📝 Ödev</option>
+                            <option value="proje">🚀 Proje</option>
+                            <option value="sinav">📖 Sınav</option>
+                            <option value="rapor">🔬 Rapor</option>
+                            <option value="sunum">🎤 Sunum</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-form-group">
+                        <label for="editTarihInput">Son Teslim Tarihi</label>
+                        <input type="date" id="editTarihInput" class="form-select">
+                    </div>
+
+                    <div class="modal-form-group">
+                        <label for="editOncelikSelect">Öncelik</label>
+                        <select id="editOncelikSelect" class="form-select">
+                            <option value="high">🔴 Yüksek</option>
+                            <option value="medium">🟡 Normal</option>
+                            <option value="low">🟢 Düşük</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="modalIptalBtn" class="btn-cancel">İptal</button>
+                    <button type="submit" class="btn-save">Değişiklikleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 
+      12. BİLDİRİM BALONU (TOAST NOTIFICATION):
+      "Görev eklendi", "Ödev tamamlandı", "Konfeti patlatıldı" gibi mesajları
+      ekranın sağ alt köşesinde geçici olarak gösteren modern bildirim kutusu.
+    -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- 
+      13. JAVASCRIPT BAĞLANTISI:
+      Tüm bu arayüzün çalışmasını, hesaplamaları ve etkileşimleri sağlayan JS dosyamız.
+    -->
+    <script src="script.js"></script>
+</body>
+</html>
