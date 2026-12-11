@@ -111,6 +111,10 @@ Bu proje bir eğitim ve öğrenci asistanı arayüzü çalışması olup herkesi
 
 
 
+
+
+
+
 **AkademiPlan – Akademik Görev ve Ödev Takibi (ARAMA-FİLTRELEME-SIRALAMA GÖREVİNİN EKLENMESİ)**
 
 Proje Hakkında
