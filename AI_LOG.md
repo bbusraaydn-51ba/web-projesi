@@ -219,4 +219,77 @@ Yapay zekâ ile yürütülen bu adım adım geliştirme süreci sonucunda; basit
 * Zamanında teslim başarı istatistiklerini ölçen,
 * Konfeti animasyonlu, düzenleme pencereli ve karanlık mod destekli,
 
+
+
+
+
+# AI Log Dosyası
+
+**Tarih:** 10 ARALIK 2026  
+**Görev:** Üniversite Öğrencileri İçin Akademik Görev & Ödev Takip Uygulaması (**AkademiPlan**)( ARAMA-FİLTRELEME-SIRALAMA GÖREVİ EKLENMESİ) 
+**Geliştirici:** Öğrenci  
+**Yapay Zekâ Asistanı:** Google DeepMind Antigravity / Gemini / chatgbt
+
 eksiksiz bir **Üniversite Öğrencileri İçin Akademik Görev & Ödev Takip Web Uygulaması (AkademiPlan)** başarıyla tamamlanmıştır.
+
+
+
+Yapay Zekâ Kullanım Amacı
+
+Proje geliştirme sürecinde yapay zekâdan kodlama, tasarım düzenlemeleri, hata çözümü ve yeni özelliklerin eklenmesi konularında yardım alınmıştır.
+
+Yapay Zekâdan Yararlanılan Çalışmalar
+
+1. Proje Tasarımı
+
+- Akademik görev takip uygulaması için tasarım fikirleri alındı.
+- Kullanıcıların kolay kullanabileceği bir arayüz oluşturulması sağlandı.
+- Görev kartları ve istatistik alanları düzenlendi.
+
+2. Görev Yönetimi
+
+- Yeni görev ekleme özelliği geliştirildi.
+- Görevlerin tamamlanması ve silinmesi için JavaScript kodları üzerinde çalışıldı.
+- Görev bilgilerinin saklanması için Local Storage kullanımı üzerinde çalışıldı.
+
+3. Arama Özelliği
+
+- Görev veya ders adına göre arama yapılması sağlandı.
+- Arama sonucuna göre görevlerin listelenmesi üzerinde çalışıldı.
+
+4. Filtreleme Özelliği
+
+- Görev türlerine göre filtreleme eklendi.
+- Derslere göre filtreleme eklendi.
+- Öncelik durumuna göre filtreleme özelliği geliştirildi.
+
+5. Sıralama Özelliği
+
+- Görevlerin farklı sıralama seçeneklerine göre listelenmesi sağlandı.
+- Görevlerin daha düzenli görüntülenmesi için sıralama alanı oluşturuldu.
+
+6. Hata Kontrolü ve Düzenlemeler
+
+- Kodlarda karşılaşılan hataların çözümü için yapay zekâdan yardım alındı.
+- HTML, CSS ve JavaScript bölümlerinde düzenlemeler yapıldı.
+- Eklenen özelliklerin birlikte çalışması kontrol edildi.
+
+7. Arama, Filtreleme ve Sıralama Özelliklerinin Eklenmesi
+
+Projenin mevcut yapısını ve tasarımını bozmadan yeni özellikler eklemek için yapay zekâya aşağıdaki komut verildi.
+
+Yapay zekâya verilen komut:
+
+"Bu projeyi bozmadan sadece arama, filtreleme ve sıralama kısımlarını ekle."
+
+Bu komut doğrultusunda:
+
+- Görev veya ders adına göre arama özelliği eklendi.
+- Görev türlerine göre filtreleme alanları oluşturuldu.
+- Ders ve öncelik filtreleri eklendi.
+- Görevleri farklı seçeneklere göre sıralama özelliği eklendi.
+- Mevcut proje yapısının korunmasına dikkat edildi.
+
+Sonuç
+
+Yapay zekâ, proje geliştirme sürecinde yardımcı bir araç olarak kullanılmıştır. Gelen öneriler incelenmiş, gerekli düzenlemeler yapılarak projeye uygulanmıştır. Projenin geliştirilmesi sırasında HTML, CSS ve JavaScript bilgilerimi pekiştirme fırsatı buldum.
