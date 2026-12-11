@@ -107,3 +107,55 @@ Projeyi çalıştırmak için hiçbir sunucuya, paket yöneticisine (npm/yarn) v
 
 Bu proje bir eğitim ve öğrenci asistanı arayüzü çalışması olup herkesin serbestçe öğrenmesi, geliştirmesi ve kullanması için açıktır.
 
+
+
+
+
+**AkademiPlan – Akademik Görev ve Ödev Takibi (ARAMA-FİLTRELEME-SIRALAMA GÖREVİNİN EKLENMESİ)**
+
+Proje Hakkında
+
+AkademiPlan, öğrencilerin derslerine ait ödevlerini, projelerini, sınavlarını ve diğer akademik görevlerini düzenli şekilde takip edebilmeleri için geliştirilmiş bir web uygulamasıdır.
+
+Uygulamanın amacı, öğrencilerin görevlerini son teslim tarihlerine göre planlamalarına ve zamanında tamamlamalarına yardımcı olmaktır.
+
+Projenin Özellikleri
+
+- Yeni görev ve ödev ekleme.
+- Görevleri tamamlandı olarak işaretleme.
+- Görevleri silme.
+- Görevleri düzenleme.
+- Teslim tarihlerini takip etme.
+- Öncelik belirleme.
+- Geciken görevleri görüntüleme.
+- Yaklaşan teslim tarihlerini gösterme.
+- Tamamlanan görevleri ayrı görüntüleme.
+- Arama özelliği ile görev veya ders adına göre arama yapma.
+- Tür filtreleme (Ödev, Proje, Sınav, Rapor ve Sunum).
+- Derslere göre filtreleme.
+- Öncelik durumuna göre filtreleme.
+- Görevleri farklı sıralama seçenekleriyle listeleme.
+- Akademik tamamlanma durumunu ve istatistikleri görüntüleme.
+
+Kullanılan Teknolojiler
+
+- HTML
+- CSS
+- JavaScript
+- Local Storage
+
+Nasıl Çalıştırılır?
+
+1. Proje dosyaları bilgisayara indirilir.
+2. Proje klasörü açılır.
+3. "index.html" dosyası tarayıcıda çalıştırılır.
+4. Uygulama üzerinden yeni görevler eklenebilir ve mevcut görevler takip edilebilir.
+
+Projenin Amacı
+
+Bu proje, öğrencilerin akademik sorumluluklarını daha kolay takip etmelerini sağlamak ve zaman yönetimlerini geliştirmelerine yardımcı olmak amacıyla hazırlanmıştır.
+
+Geliştirici
+
+Bilgisayar Programcılığı Öğrencisi
+
