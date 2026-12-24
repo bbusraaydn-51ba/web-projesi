@@ -57,6 +57,14 @@
 ### 8. 💾 LocalStorage Kalıcı Hafıza
 * Sayfa yenilense veya tarayıcı kapatılsa bile tüm ödevler, tamamlanma durumları ve tema ayarı kaybolmaz.
 
+### 9. 🛠️ Yönetim Paneli (Admin Panel — Tam CRUD)
+* Üst menüdeki **"🛠️ Yönetim Paneli"** butonundan ulaşılabilen `admin.html` yönetim arayüzü:
+  * **Dashboard:** Sol tarafta dikey navigasyon menüsü, 6'lı istatistik kartları (dinamik toplam kayıt sayısı dahil), son eklenen 5 kayıt listesi ve **"← Ana Siteye Dön"** butonu.
+  * **Veri Ekleme (Create):** Zorunlu alan kontrollü 7 alanlı kayıt formu (Başlık, Ders Adı, Görev Türü, Son Teslim Tarihi, Öncelik, Tamamlanma Durumu, Akademik Açıklama/Not).
+  * **Veri Listeleme (Read):** Benzersiz ID sütunlu veri tablosu, ID/başlık/ders/not üzerinden canlı arama ve tür/durum filtreleme.
+  * **Veri Güncelleme (Update):** Satırdaki **✏️ Düzenle** butonuna basıldığında mevcut verilerin forma aktarılması ve hem tabloya hem ana siteye yansıtılması.
+  * **Veri Silme (Delete):** **🗑️ Sil** butonuna basıldığında kullanıcı onay modalı ile hem yönetim panelinden hem ana siteden kalıcı silme.
+
 ---
 
 ## 📁 Proje Dosya Yapısı
@@ -64,11 +72,13 @@
 ```
 WEB ARAYUZ/
 │
-├── index.html        # Semantik HTML5 iskeleti, formlar, sayaçlar ve modal pencereleri
-├── style.css         # Modern CSS3 stilleri, CSS değişkenleri, Dark Mode ve responsive kurallar
-├── script.js         # Durum yönetimi, tarih algoritması, konfeti motoru ve LocalStorage mantığı
+├── index.html        # Ana kullanıcı arayüzü (öğrenci görev takibi, arama/sıralama, odak zamanlayıcı)
+├── admin.html        # Yönetim paneli (Dashboard, sol dikey menü, CRUD formu ve veri tablosu)
+├── style.css         # Modern CSS3 stilleri, CSS değişkenleri, Dark Mode, Admin Panel ve responsive kurallar
+├── script.js         # Ana site mantığı, tarih algoritması, konfeti, Pomodoro ve LocalStorage senkronizasyonu
+├── admin.js          # Yönetim paneli mantığı (CRUD, doğrulama, tablo arama, onaylı silme, Dashboard)
 ├── README.md         # Proje tanıtım ve kullanım kılavuzu
-└── AI_LOG.md         # Yapay zeka ile geliştirme süreci ve sürüm günlüğü
+└── AI_LOG (1).md     # Yapay zeka ile geliştirme süreci ve sürüm günlüğü
 ```
 
 ---

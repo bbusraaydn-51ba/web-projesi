@@ -133,10 +133,16 @@ let state = {
         type: task.type || "odev",
         dueDate: task.dueDate || "",
         priority: task.priority || "medium",
+        notes: task.notes || "",
+        focusSessions: task.focusSessions || 0,
         completedAt: task.completedAt || (task.completed ? task.createdAt || new Date().toISOString() : null)
     })),
     statusFilter: "all",           // Aktif durum filtresi (all, active, urgent, overdue, completed)
     typeFilter: "all",             // Aktif tür filtresi (all, odev, proje, sinav vb.)
+    courseFilter: "all",           // Aktif ders filtresi (all veya ders adı)
+    priorityFilter: "all",         // Aktif öncelik filtresi (all, high, medium, low)
+    searchQuery: "",               // Arama kutusuna yazılan metin
+    sortBy: "default",             // Sıralama ölçütü (default, dueDateAsc, dueDateDesc, priorityDesc, priorityAsc, courseAsc, titleAsc)
     theme: localStorage.getItem("akademiplan_theme") || "light" // Aktif tema
 };
 
@@ -180,11 +186,34 @@ const elements = {
     editTurSelect: document.getElementById("editTurSelect"),
     editTarihInput: document.getElementById("editTarihInput"),
     editOncelikSelect: document.getElementById("editOncelikSelect"),
+    editNotInput: document.getElementById("editNotInput"),
     modalCloseBtn: document.getElementById("modalKapatBtn"),
     modalCancelBtn: document.getElementById("modalIptalBtn"),
 
     // Konfeti Çizim Alanı
-    confettiCanvas: document.getElementById("confettiCanvas")
+    confettiCanvas: document.getElementById("confettiCanvas"),
+
+    // Arama, Sıralama ve Gelişmiş Filtre Elemanları
+    searchInput: document.getElementById("aramaInput"),
+    searchClearBtn: document.getElementById("aramaTemizleBtn"),
+    courseFilter: document.getElementById("dersFilter"),
+    priorityFilter: document.getElementById("oncelikFilter"),
+    sortSelect: document.getElementById("siralaSelect"),
+    resetFiltersBtn: document.getElementById("filtreSifirlaBtn"),
+    filterStatusInfo: document.getElementById("filtreDurumBilgisi"),
+
+    // Odaklanma (Pomodoro) Zamanlayıcı Elemanları
+    focusWidget: document.getElementById("focusWidget"),
+    focusPulseDot: document.getElementById("focusPulseDot"),
+    focusCloseBtn: document.getElementById("focusCloseBtn"),
+    focusTaskCourse: document.getElementById("focusTaskCourse"),
+    focusTaskTitle: document.getElementById("focusTaskTitle"),
+    focusPresetBtns: document.querySelectorAll(".focus-preset-btn"),
+    focusTimerText: document.getElementById("focusTimerText"),
+    focusProgressBar: document.getElementById("focusProgressBar"),
+    focusToggleBtn: document.getElementById("focusToggleBtn"),
+    focusResetBtn: document.getElementById("focusResetBtn"),
+    focusCompleteTaskBtn: document.getElementById("focusCompleteTaskBtn")
 };
 
 // ============================================================================
@@ -287,7 +316,7 @@ function saveState() {
 let toastTimeout;
 function showToast(message) {
     if (!elements.toast) return;
-    
+
     elements.toast.textContent = message;
     elements.toast.classList.add("show");
 
@@ -462,6 +491,9 @@ function openEditModal(taskId) {
     elements.editTurSelect.value = task.type || "odev";
     elements.editTarihInput.value = task.dueDate || "";
     elements.editOncelikSelect.value = task.priority || "medium";
+    if (elements.editNotInput) {
+        elements.editNotInput.value = task.notes || "";
+    }
 
     elements.editModal.classList.add("active");
     elements.editGorevInput.focus();
@@ -490,7 +522,8 @@ function saveEditedTask() {
                 course: elements.editDersInput.value.trim() || "Genel Ders",
                 type: elements.editTurSelect.value,
                 dueDate: elements.editTarihInput.value,
-                priority: elements.editOncelikSelect.value
+                priority: elements.editOncelikSelect.value,
+                notes: elements.editNotInput ? elements.editNotInput.value.trim() : (task.notes || "")
             };
         }
         return task;
@@ -506,6 +539,15 @@ function saveEditedTask() {
 // 10. GÖREV İŞLEM FONKSİYONLARI (CRUD OPERATIONS)
 // ============================================================================
 
+// Benzersiz kayıt ID'si üretir (mevcut ID'lerle çakışmayı önler)
+function generateUniqueTaskId() {
+    let candidate = `AKD-${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+    while (state.tasks.some(t => t.id === candidate)) {
+        candidate = `AKD-${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 90)}`;
+    }
+    return candidate;
+}
+
 // Yeni bir akademik görev ekler
 function addTask(title, course, type, dueDate, priority) {
     const trimmedTitle = title.trim();
@@ -516,12 +558,14 @@ function addTask(title, course, type, dueDate, priority) {
     }
 
     const newTask = {
-        id: "task_" + Date.now(),
+        id: generateUniqueTaskId(),
         text: trimmedTitle,
         course: course.trim() || "Genel Ders",
         type: type || "odev",
         dueDate: dueDate || "",
         priority: priority || "medium",
+        notes: "",
+        focusSessions: 0,
         completed: false,
         completedAt: null,
         createdAt: new Date().toISOString()
@@ -625,10 +669,10 @@ function setStatusFilter(filterName) {
 }
 
 // ============================================================================
-// 11. AKADEMİK UYARI VE BİLDİRİM KARTLARI (ALERTS RENDER)
+// 11. KOMPAKT AKADEMİK UYARI ÇİPLERİ (ALERTS RENDER)
 // ============================================================================
 
-// Geciken ve süresi yaklaşan ödevleri analiz edip üst kısımdaki uyarı kutularını oluşturur
+// Geciken ve süresi yaklaşan ödevleri başlığın yanında kompakt mini rozetler olarak gösterir
 function renderAcademicAlerts() {
     if (!elements.alertsContainer) return;
 
@@ -650,70 +694,372 @@ function renderAcademicAlerts() {
         return info.isUrgent;
     });
 
-    // 1. Kırmızı Gecikme Uyarısı Kartı
+    const createMiniAlert = (variant, iconText, summaryText, tooltipText, filterTarget) => {
+        const chip = document.createElement("div");
+        chip.className = `alert-mini-chip alert-${variant}`;
+        if (tooltipText) chip.title = tooltipText;
+
+        const iconEl = document.createElement("span");
+        iconEl.className = "alert-mini-icon";
+        iconEl.textContent = iconText;
+
+        const textEl = document.createElement("span");
+        textEl.className = "alert-mini-text";
+        textEl.textContent = summaryText;
+
+        chip.appendChild(iconEl);
+        chip.appendChild(textEl);
+
+        if (filterTarget) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "alert-mini-btn";
+            btn.textContent = "Göster";
+            btn.addEventListener("click", () => setStatusFilter(filterTarget));
+            chip.appendChild(btn);
+        }
+
+        return chip;
+    };
+
+    // 1. Kompakt Kırmızı Gecikme Çipi
     if (overdueList.length > 0) {
-        const dangerBox = document.createElement("div");
-        dangerBox.className = "alert-box alert-danger";
-
-        let itemsHtml = overdueList.map(task => {
-            const diff = Math.abs(getDaysDifference(task.dueDate));
-            return `<li><strong>${task.text}</strong> (${task.course} - <em>${diff} gün gecikti</em>)</li>`;
-        }).join("");
-
-        dangerBox.innerHTML = `
-            <div class="alert-box-content">
-                <span class="alert-box-icon">🚨</span>
-                <div class="alert-box-text">
-                    <h4>Dikkat: ${overdueList.length} Adet Ödevin Son Teslim Tarihi Geçti!</h4>
-                    <p>Aşağıdaki akademik görevlerin teslim süresi dolmuştur; lütfen en kısa sürede tamamlayınız:</p>
-                    <ul class="alert-items-list">${itemsHtml}</ul>
-                </div>
-            </div>
-            <button class="alert-action-btn" type="button" onclick="setStatusFilter('overdue')">Gecikenleri Göster</button>
-        `;
-        elements.alertsContainer.appendChild(dangerBox);
+        const tooltip = overdueList
+            .map(task => `${task.text} (${task.course} - ${Math.abs(getDaysDifference(task.dueDate))} gün gecikti)`)
+            .join("\n");
+        elements.alertsContainer.appendChild(
+            createMiniAlert("danger", "🚨", `${overdueList.length} geciken ödev`, tooltip, "overdue")
+        );
     }
 
-    // 2. Sarı/Turuncu Yaklaşan Teslimat Uyarısı Kartı
+    // 2. Kompakt Sarı/Turuncu Yaklaşan Teslimat Çipi
     if (upcomingList.length > 0) {
-        const warningBox = document.createElement("div");
-        warningBox.className = "alert-box alert-warning";
-
-        let itemsHtml = upcomingList.map(task => {
-            const diff = getDaysDifference(task.dueDate);
-            const timeText = diff === 0 ? "🔥 Bugün Son Gün!" : (diff === 1 ? "⏳ Yarın Son Gün" : `⏰ ${diff} gün kaldı`);
-            return `<li><strong>${task.text}</strong> (${task.course} - <strong>${timeText}</strong>)</li>`;
-        }).join("");
-
-        warningBox.innerHTML = `
-            <div class="alert-box-content">
-                <span class="alert-box-icon">⏰</span>
-                <div class="alert-box-text">
-                    <h4>Hatırlatma: ${upcomingList.length} Görevin Teslim Süresi Çok Yaklaştı!</h4>
-                    <p>Önümüzdeki birkaç gün içinde teslim edilmesi gereken akademik görevleriniz:</p>
-                    <ul class="alert-items-list">${itemsHtml}</ul>
-                </div>
-            </div>
-            <button class="alert-action-btn" type="button" onclick="setStatusFilter('urgent')">Yaklaşanları Göster</button>
-        `;
-        elements.alertsContainer.appendChild(warningBox);
+        const tooltip = upcomingList
+            .map(task => {
+                const diff = getDaysDifference(task.dueDate);
+                const when = diff === 0 ? "Bugün son gün" : diff === 1 ? "Yarın son gün" : `${diff} gün kaldı`;
+                return `${task.text} (${task.course} - ${when})`;
+            })
+            .join("\n");
+        elements.alertsContainer.appendChild(
+            createMiniAlert("warning", "⏰", `${upcomingList.length} yaklaşan ödev`, tooltip, "urgent")
+        );
     }
 
-    // 3. Eğer geciken veya yaklaşan ödev yoksa yeşil başarı kutusu göster
+    // 3. Her şey yolundaysa sade küçük yeşil rozet
     if (overdueList.length === 0 && upcomingList.length === 0 && activeTasks.length > 0) {
-        const successBox = document.createElement("div");
-        successBox.className = "alert-box alert-success";
-        successBox.innerHTML = `
-            <div class="alert-box-content">
-                <span class="alert-box-icon">✨</span>
-                <div class="alert-box-text">
-                    <h4>Tüm Teslimler Kontrol Altında!</h4>
-                    <p>Şu anda süresi yaklaşan veya gecikmiş acil bir akademik göreviniz bulunmuyor. Harika bir planlama!</p>
-                </div>
-            </div>
-        `;
-        elements.alertsContainer.appendChild(successBox);
+        elements.alertsContainer.appendChild(
+            createMiniAlert("success", "✨", "Geciken/acil ödev yok", "Tüm teslimler kontrol altında!", null)
+        );
     }
+}
+
+// ============================================================================
+// 11B. ARAMA, SIRALAMA VE GELİŞMİŞ FİLTRELEME YARDIMCILARI
+// ============================================================================
+
+// Mevcut görevlerdeki benzersiz ders adlarını okuyup ders filtresi açılır listesini günceller
+function updateCourseFilterOptions() {
+    if (!elements.courseFilter) return;
+
+    const uniqueCourses = Array.from(
+        new Set(state.tasks.map(t => (t.course || "Genel Ders").trim()).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b, "tr-TR"));
+
+    // Seçili ders artık görevlerde yoksa filtreyi "all" konumuna döndür
+    if (state.courseFilter !== "all" && !uniqueCourses.includes(state.courseFilter)) {
+        state.courseFilter = "all";
+    }
+
+    elements.courseFilter.innerHTML = `<option value="all">📚 Tüm Dersler</option>`;
+    uniqueCourses.forEach(courseName => {
+        const option = document.createElement("option");
+        option.value = courseName;
+        option.textContent = `📖 ${courseName}`;
+        elements.courseFilter.appendChild(option);
+    });
+
+    elements.courseFilter.value = state.courseFilter;
+}
+
+// Görev listesini seçilen ölçüte göre kopyalayarak sıralar (orijinal diziyi bozmaz)
+function sortTasks(tasks) {
+    if (state.sortBy === "default") return tasks;
+
+    const priorityWeight = { high: 3, medium: 2, low: 1 };
+    const getCreatedTime = (task) => {
+        const time = task.createdAt ? new Date(task.createdAt).getTime() : 0;
+        return Number.isNaN(time) ? 0 : time;
+    };
+    const sorted = [...tasks];
+
+    sorted.sort((a, b) => {
+        switch (state.sortBy) {
+            case "newest":
+                return getCreatedTime(b) - getCreatedTime(a);
+            case "oldest":
+                return getCreatedTime(a) - getCreatedTime(b);
+            case "titleAsc":
+                return (a.text || "").localeCompare(b.text || "", "tr-TR");
+            case "titleDesc":
+                return (b.text || "").localeCompare(a.text || "", "tr-TR");
+            case "courseAsc":
+                return (a.course || "").localeCompare(b.course || "", "tr-TR");
+            case "courseDesc":
+                return (b.course || "").localeCompare(a.course || "", "tr-TR");
+            case "dueDateAsc": {
+                if (!a.dueDate && !b.dueDate) return 0;
+                if (!a.dueDate) return 1;
+                if (!b.dueDate) return -1;
+                return a.dueDate.localeCompare(b.dueDate);
+            }
+            case "dueDateDesc": {
+                if (!a.dueDate && !b.dueDate) return 0;
+                if (!a.dueDate) return 1;
+                if (!b.dueDate) return -1;
+                return b.dueDate.localeCompare(a.dueDate);
+            }
+            case "priorityDesc":
+                return (priorityWeight[b.priority] || 2) - (priorityWeight[a.priority] || 2);
+            case "priorityAsc":
+                return (priorityWeight[a.priority] || 2) - (priorityWeight[b.priority] || 2);
+            default:
+                return 0;
+        }
+    });
+
+    return sorted;
+}
+
+// Tüm arama, filtreleme ve sıralama ayarlarını başlangıç durumuna döndürür
+function resetAllFilters() {
+    state.statusFilter = "all";
+    state.typeFilter = "all";
+    state.courseFilter = "all";
+    state.priorityFilter = "all";
+    state.searchQuery = "";
+    state.sortBy = "default";
+
+    elements.filterTabs.forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.filter === "all");
+    });
+    elements.typePills.forEach(pill => {
+        pill.classList.toggle("active", pill.dataset.type === "all");
+    });
+    if (elements.searchInput) elements.searchInput.value = "";
+    if (elements.courseFilter) elements.courseFilter.value = "all";
+    if (elements.priorityFilter) elements.priorityFilter.value = "all";
+    if (elements.sortSelect) elements.sortSelect.value = "default";
+
+    renderTasks();
+    showToast("Tüm filtreler ve sıralama sıfırlandı.");
+}
+
+// ============================================================================
+// 11C. ODAKLANMA (POMODORO) ZAMANLAYICI ETKİLEŞİMİ
+// ============================================================================
+const DEFAULT_PAGE_TITLE = document.title;
+
+const focusState = {
+    taskId: null,
+    totalSeconds: 25 * 60,
+    remainingSeconds: 25 * 60,
+    isRunning: false,
+    isBreak: false,
+    intervalId: null
+};
+
+// Süre dolduğunda harici ses dosyasına ihtiyaç duymadan yumuşak bir bildirim sesi çalar
+function playFocusChime() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.42);
+        });
+    } catch (_) {
+        // Tarayıcı ses politikası engellerse sessizce devam et
+    }
+}
+
+// Kalan saniyeyi "DD:SS" biçimine çevirip zamanlayıcı arayüzünü günceller
+function updateFocusDisplay() {
+    if (!elements.focusTimerText || !elements.focusProgressBar) return;
+
+    const mins = String(Math.floor(focusState.remainingSeconds / 60)).padStart(2, "0");
+    const secs = String(focusState.remainingSeconds % 60).padStart(2, "0");
+    const formatted = `${mins}:${secs}`;
+
+    elements.focusTimerText.textContent = formatted;
+    const ratio = focusState.totalSeconds > 0 ? (focusState.remainingSeconds / focusState.totalSeconds) * 100 : 0;
+    elements.focusProgressBar.style.width = `${Math.max(0, Math.min(100, ratio))}%`;
+
+    if (elements.focusToggleBtn) {
+        elements.focusToggleBtn.textContent = focusState.isRunning ? "⏸️ Duraklat" : "▶️ Başlat";
+    }
+    if (elements.focusPulseDot) {
+        elements.focusPulseDot.classList.toggle("running", focusState.isRunning);
+    }
+
+    if (focusState.isRunning) {
+        const prefix = focusState.isBreak ? "☕" : "⏱️";
+        document.title = `${prefix} ${formatted} | AkademiPlan`;
+    } else {
+        document.title = DEFAULT_PAGE_TITLE;
+    }
+}
+
+// Aktif odaklanma görev bilgilerini widget içine yazar (görev silinirse pencereyi kapatır)
+function syncFocusWidgetTask() {
+    if (!focusState.taskId || !elements.focusWidget) return;
+    const task = state.tasks.find(t => t.id === focusState.taskId);
+    if (!task) {
+        closeFocusTimer();
+        return;
+    }
+
+    if (elements.focusTaskCourse) {
+        elements.focusTaskCourse.textContent = `📚 ${task.course}`;
+    }
+    if (elements.focusTaskTitle) {
+        elements.focusTaskTitle.textContent = task.text;
+        elements.focusTaskTitle.title = task.text;
+    }
+    if (elements.focusCompleteTaskBtn) {
+        elements.focusCompleteTaskBtn.disabled = task.completed;
+        elements.focusCompleteTaskBtn.textContent = task.completed ? "✓ Tamamlandı" : "✅ Bitir";
+    }
+}
+
+// Seçilen görev için Odaklanma Zamanlayıcısını açar
+function openFocusTimer(taskId) {
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task || !elements.focusWidget) return;
+
+    const switchingTask = focusState.taskId !== taskId;
+    focusState.taskId = taskId;
+
+    if (switchingTask && focusState.isRunning) {
+        clearInterval(focusState.intervalId);
+        focusState.intervalId = null;
+        focusState.isRunning = false;
+        focusState.remainingSeconds = focusState.totalSeconds;
+    }
+
+    elements.focusWidget.hidden = false;
+    syncFocusWidgetTask();
+    updateFocusDisplay();
+    renderTasks();
+    showToast(`⏱️ "${task.text}" için odaklanma hazır!`);
+}
+
+// Zamanlayıcı süresini (15 dk, 25 dk, 45 dk, 5 dk Mola) değiştirir
+function setFocusDuration(minutes, isBreak = false) {
+    if (focusState.intervalId) {
+        clearInterval(focusState.intervalId);
+        focusState.intervalId = null;
+    }
+    focusState.isRunning = false;
+    focusState.isBreak = Boolean(isBreak);
+    focusState.totalSeconds = minutes * 60;
+    focusState.remainingSeconds = minutes * 60;
+
+    elements.focusPresetBtns.forEach(btn => {
+        const btnMin = Number(btn.dataset.minutes);
+        const btnBreak = btn.dataset.break === "true";
+        btn.classList.toggle("active", btnMin === minutes && btnBreak === focusState.isBreak);
+    });
+
+    updateFocusDisplay();
+}
+
+// Odaklanma oturumu 00:00'a ulaştığında çalışır
+function completeFocusSession() {
+    clearInterval(focusState.intervalId);
+    focusState.intervalId = null;
+    focusState.isRunning = false;
+    playFocusChime();
+
+    if (!focusState.isBreak && focusState.taskId) {
+        state.tasks = state.tasks.map(task => {
+            if (task.id === focusState.taskId) {
+                return { ...task, focusSessions: (task.focusSessions || 0) + 1 };
+            }
+            return task;
+        });
+        saveState();
+        confetti.burst(false);
+        showToast("🎯 Odaklanma oturumu tamamlandı! Harika çalışma!");
+    } else {
+        showToast("☕ Mola bitti! Çalışmaya devam etmeye hazırsın.");
+    }
+
+    focusState.remainingSeconds = focusState.totalSeconds;
+    updateFocusDisplay();
+    renderTasks();
+}
+
+// Zamanlayıcıyı başlatır veya duraklatır
+function toggleFocusTimer() {
+    if (focusState.isRunning) {
+        clearInterval(focusState.intervalId);
+        focusState.intervalId = null;
+        focusState.isRunning = false;
+        updateFocusDisplay();
+        return;
+    }
+
+    focusState.isRunning = true;
+    updateFocusDisplay();
+
+    focusState.intervalId = setInterval(() => {
+        if (focusState.remainingSeconds > 0) {
+            focusState.remainingSeconds -= 1;
+            updateFocusDisplay();
+        }
+        if (focusState.remainingSeconds <= 0) {
+            completeFocusSession();
+        }
+    }, 1000);
+}
+
+// Zamanlayıcıyı mevcut süre seçeneğinin başına sıfırlar
+function resetFocusTimer() {
+    if (focusState.intervalId) {
+        clearInterval(focusState.intervalId);
+        focusState.intervalId = null;
+    }
+    focusState.isRunning = false;
+    focusState.remainingSeconds = focusState.totalSeconds;
+    updateFocusDisplay();
+}
+
+// Odaklanma penceresini kapatır
+function closeFocusTimer() {
+    if (focusState.intervalId) {
+        clearInterval(focusState.intervalId);
+        focusState.intervalId = null;
+    }
+    focusState.isRunning = false;
+    focusState.taskId = null;
+    document.title = DEFAULT_PAGE_TITLE;
+    if (elements.focusWidget) {
+        elements.focusWidget.hidden = true;
+    }
+    renderTasks();
 }
 
 // ============================================================================
@@ -722,6 +1068,9 @@ function renderAcademicAlerts() {
 
 // Filtreleri uygulayan, görev kartlarını oluşturan ve istatistikleri güncelleyen ana render motoru
 function renderTasks() {
+    // 0. Ders filtresi seçeneklerini mevcut görevlere göre güncelle
+    updateCourseFilterOptions();
+
     // 1. Durum filtrelemesini uygula
     let filteredTasks = state.tasks;
 
@@ -748,6 +1097,52 @@ function renderTasks() {
         filteredTasks = filteredTasks.filter(task => task.type === state.typeFilter);
     }
 
+    // 2B. Ders ve öncelik filtrelemesini uygula
+    if (state.courseFilter !== "all") {
+        filteredTasks = filteredTasks.filter(task => (task.course || "Genel Ders") === state.courseFilter);
+    }
+    if (state.priorityFilter !== "all") {
+        filteredTasks = filteredTasks.filter(task => task.priority === state.priorityFilter);
+    }
+
+    // 2C. Arama metni filtrelemesini uygula (Türkçe büyük/küçük harf duyarsız)
+    const normalizedQuery = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
+    if (normalizedQuery) {
+        filteredTasks = filteredTasks.filter(task => {
+            const titleText = (task.text || "").toLocaleLowerCase("tr-TR");
+            const courseText = (task.course || "").toLocaleLowerCase("tr-TR");
+            const typeLabel = ((TASK_TYPES[task.type] && TASK_TYPES[task.type].label) || "").toLocaleLowerCase("tr-TR");
+            return titleText.includes(normalizedQuery) || courseText.includes(normalizedQuery) || typeLabel.includes(normalizedQuery);
+        });
+    }
+
+    // 2D. Sıralamayı uygula
+    filteredTasks = sortTasks(filteredTasks);
+
+    // Arama temizleme ve filtre sıfırlama kontrollerinin görünürlüğünü güncelle
+    const hasActiveControls = (
+        state.statusFilter !== "all" ||
+        state.typeFilter !== "all" ||
+        state.courseFilter !== "all" ||
+        state.priorityFilter !== "all" ||
+        normalizedQuery.length > 0 ||
+        state.sortBy !== "default"
+    );
+    if (elements.searchClearBtn) {
+        elements.searchClearBtn.classList.toggle("visible", state.searchQuery.length > 0);
+    }
+    if (elements.resetFiltersBtn) {
+        elements.resetFiltersBtn.hidden = !hasActiveControls;
+    }
+    if (elements.filterStatusInfo) {
+        if (hasActiveControls) {
+            elements.filterStatusInfo.hidden = false;
+            elements.filterStatusInfo.textContent = `🔍 ${filteredTasks.length} / ${state.tasks.length} görev gösteriliyor`;
+        } else {
+            elements.filterStatusInfo.hidden = true;
+        }
+    }
+
     // 3. Mevcut listeyi temizle
     elements.list.innerHTML = "";
 
@@ -761,9 +1156,10 @@ function renderTasks() {
     // 5. Görev kartlarını döngü ile oluştur ve listeye ekle
     filteredTasks.forEach(task => {
         const deadlineInfo = getDeadlineInfo(task.dueDate, task.completed, task);
+        const isFocusing = focusState.taskId === task.id;
 
         const li = document.createElement("li");
-        li.className = `task-item ${task.completed ? "completed" : ""} ${deadlineInfo.isOverdue ? "is-overdue" : ""}`;
+        li.className = `task-item ${task.completed ? "completed" : ""} ${deadlineInfo.isOverdue ? "is-overdue" : ""} ${isFocusing ? "is-focusing" : ""}`;
         li.dataset.id = task.id;
 
         // Onay Kutusu (Checkbox)
@@ -814,12 +1210,38 @@ function renderTasks() {
         badgesContainer.appendChild(priorityBadge);
         badgesContainer.appendChild(deadlineBadge);
 
+        if (task.focusSessions > 0) {
+            const focusBadge = document.createElement("span");
+            focusBadge.className = "badge-focus";
+            focusBadge.textContent = `⏱️ ${task.focusSessions} odak`;
+            badgesContainer.appendChild(focusBadge);
+        }
+
         contentDiv.appendChild(titleSpan);
+        if (task.notes) {
+            const notesPara = document.createElement("p");
+            notesPara.className = "task-notes";
+            notesPara.textContent = task.notes;
+            contentDiv.appendChild(notesPara);
+        }
         contentDiv.appendChild(badgesContainer);
 
-        // Aksiyon Butonları Kapsayıcısı (Düzenle + Sil)
+        // Aksiyon Butonları Kapsayıcısı (Odaklan + Düzenle + Sil)
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "task-actions";
+
+        // Odaklan Butonu (Zamanlayıcı Simgesi)
+        const focusBtn = document.createElement("button");
+        focusBtn.className = "focus-btn";
+        focusBtn.setAttribute("aria-label", "Bu göreve odaklan");
+        focusBtn.title = "Odaklanma Zamanlayıcısını Aç";
+        focusBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8"></circle>
+                <polyline points="12 9 12 13 14.5 14.5"></polyline>
+                <line x1="9" y1="2" x2="15" y2="2"></line>
+            </svg>
+        `;
 
         // Düzenle Butonu (Kalem Simgesi)
         const editBtn = document.createElement("button");
@@ -845,6 +1267,7 @@ function renderTasks() {
             </svg>
         `;
 
+        actionsDiv.appendChild(focusBtn);
         actionsDiv.appendChild(editBtn);
         actionsDiv.appendChild(deleteBtn);
 
@@ -885,6 +1308,9 @@ function renderTasks() {
 
     // 7. Akademik Uyarı ve Hatırlatma Kutusunu Yenile
     renderAcademicAlerts();
+
+    // 8. Odaklanma penceresi açıksa görev bilgisini senkronize tut
+    syncFocusWidgetTask();
 }
 
 // ============================================================================
@@ -917,6 +1343,12 @@ function initEventListeners() {
         if (!item) return;
 
         const taskId = item.dataset.id;
+
+        // Odaklan butonuna tıklandıysa
+        if (e.target.closest(".focus-btn")) {
+            openFocusTimer(taskId);
+            return;
+        }
 
         // Sil butonuna tıklandıysa
         if (e.target.closest(".delete-btn")) {
@@ -968,11 +1400,91 @@ function initEventListeners() {
         });
     }
 
-    // ESC tuşuna basıldığında modalı kapat
+    // ESC tuşuna basıldığında modalı kapat, "/" tuşuyla arama kutusuna odaklan
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && elements.editModal.classList.contains("active")) {
             closeEditModal();
+            return;
         }
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag);
+        if (e.key === "/" && !isTyping && !elements.editModal.classList.contains("active")) {
+            if (elements.searchInput) {
+                e.preventDefault();
+                elements.searchInput.focus();
+            }
+        }
+    });
+
+    // Arama Kutusu (Anlık Arama)
+    if (elements.searchInput) {
+        elements.searchInput.addEventListener("input", (e) => {
+            state.searchQuery = e.target.value;
+            renderTasks();
+        });
+    }
+
+    if (elements.searchClearBtn) {
+        elements.searchClearBtn.addEventListener("click", () => {
+            state.searchQuery = "";
+            if (elements.searchInput) {
+                elements.searchInput.value = "";
+                elements.searchInput.focus();
+            }
+            renderTasks();
+        });
+    }
+
+    // Ders Filtresi, Öncelik Filtresi ve Sıralama Seçicileri
+    if (elements.courseFilter) {
+        elements.courseFilter.addEventListener("change", (e) => {
+            state.courseFilter = e.target.value;
+            renderTasks();
+        });
+    }
+
+    if (elements.priorityFilter) {
+        elements.priorityFilter.addEventListener("change", (e) => {
+            state.priorityFilter = e.target.value;
+            renderTasks();
+        });
+    }
+
+    if (elements.sortSelect) {
+        elements.sortSelect.addEventListener("change", (e) => {
+            state.sortBy = e.target.value;
+            renderTasks();
+        });
+    }
+
+    if (elements.resetFiltersBtn) {
+        elements.resetFiltersBtn.addEventListener("click", resetAllFilters);
+    }
+
+    // Odaklanma (Pomodoro) Zamanlayıcı Etkileşimleri
+    if (elements.focusCloseBtn) {
+        elements.focusCloseBtn.addEventListener("click", closeFocusTimer);
+    }
+    if (elements.focusToggleBtn) {
+        elements.focusToggleBtn.addEventListener("click", toggleFocusTimer);
+    }
+    if (elements.focusResetBtn) {
+        elements.focusResetBtn.addEventListener("click", resetFocusTimer);
+    }
+    if (elements.focusCompleteTaskBtn) {
+        elements.focusCompleteTaskBtn.addEventListener("click", () => {
+            if (focusState.taskId) {
+                toggleTask(focusState.taskId);
+            }
+        });
+    }
+    elements.focusPresetBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const mins = Number(btn.dataset.minutes);
+            const isBreak = btn.dataset.break === "true";
+            setFocusDuration(mins, isBreak);
+        });
     });
 
     // Durum Filtresi Sekmeleri (Tümü / Teslim Edilecekler / Yaklaşanlar / Gecikenler / Teslim Edilenler)
@@ -1007,6 +1519,26 @@ function initEventListeners() {
     if (elements.themeToggle) {
         elements.themeToggle.addEventListener("click", toggleTheme);
     }
+
+    // Yönetim Paneli veya başka bir sekme üzerinden yapılan değişiklikleri anlık senkronize et
+    window.addEventListener("storage", (e) => {
+        if (e.key === "akademiplan_tasks") {
+            const latest = JSON.parse(localStorage.getItem("akademiplan_tasks")) || [];
+            state.tasks = latest.map(task => ({
+                ...task,
+                course: task.course || "Genel Ders",
+                type: task.type || "odev",
+                dueDate: task.dueDate || "",
+                priority: task.priority || "medium",
+                notes: task.notes || "",
+                focusSessions: task.focusSessions || 0,
+                completedAt: task.completedAt || (task.completed ? task.createdAt || new Date().toISOString() : null)
+            }));
+            renderTasks();
+        } else if (e.key === "akademiplan_theme") {
+            applyTheme(localStorage.getItem("akademiplan_theme") || "light");
+        }
+    });
 }
 
 // Global scope için filtre ayarlayıcı fonksiyon

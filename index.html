@@ -58,10 +58,16 @@
                 </div>
             </div>
 
-            <!-- Sağ Kısım: Güncel Tarih ve Karanlık Mod Butonu -->
+            <!-- Sağ Kısım: Güncel Tarih, Yönetim Paneli Bağlantısı ve Karanlık Mod Butonu -->
             <div class="header-right">
                 <!-- JavaScript buraya otomatik günün tarihini yazar -->
                 <p id="currentDate" class="subtitle">Bugünün Tarihi</p>
+
+                <!-- Yönetim Paneli (Admin Panel) geçiş butonu -->
+                <a href="admin.html" class="admin-nav-btn" title="Yönetim Panelini Aç">
+                    <span>🛠️</span>
+                    <span>Yönetim Paneli</span>
+                </a>
                 
                 <!-- Tek tıkla gece moduna geçiş yapan buton -->
                 <button id="themeToggle" class="theme-toggle" aria-label="Temayı Değiştir" title="Temayı Değiştir">
@@ -79,10 +85,21 @@
     <main class="main-workspace">
         <div class="workspace-container">
             
-            <!-- Karşılama ve Sayfa Başlığı -->
+            <!-- Karşılama Başlığı ve Kompakt Uyarı Alanı -->
             <div class="page-title-area">
-                <h1>Akademik Görev & Ödev Takibi</h1>
-                <p>Tüm ders ödevlerinizi, projelerinizi ve sınav hazırlıklarınızı son teslim tarihlerine göre planlayın.</p>
+                <div class="page-title-text">
+                    <h1>Akademik Görev & Ödev Takibi</h1>
+                    <p>Tüm ders ödevlerinizi, projelerinizi ve sınav hazırlıklarınızı son teslim tarihlerine göre planlayın.</p>
+                </div>
+
+                <!-- 
+                  6. KOMPAKT AKADEMİK UYARI VE HATIRLATMA ÇUBUĞU:
+                  Geciken ve teslim süresi yaklaşan ödevler için başlığın yanında
+                  yer kaplamayan küçük bildirim rozetleri olarak gösterilir.
+                -->
+                <aside id="alertsContainer" class="alerts-container alerts-compact" aria-label="Akademik Uyarılar">
+                    <!-- JavaScript tarafından dinamik olarak doldurulur -->
+                </aside>
             </div>
 
             <!-- 
@@ -148,12 +165,108 @@
             </div>
 
             <!-- 
-              6. AKADEMİK UYARI VE HATIRLATMA MERKEZİ:
-              Geciken ödevler (kırmızı) ve teslim tarihi 3 gün içinde olan acil ödevler (sarı/turuncu)
-              burada otomatik uyarı kartları olarak listelenir.
+              6B. ÜST ARAMA, FİLTRELEME VE SIRALAMA KONTROL KUTUSU (KARE IZGARA):
+              Arama, sıralama, durum, tür, ders ve öncelik kontrollerini üst tarafta
+              4 düzenli kare kutucuk halinde sunar.
             -->
-            <section id="alertsContainer" class="alerts-container" aria-label="Akademik Uyarılar">
-                <!-- JavaScript tarafından dinamik olarak doldurulur -->
+            <section class="control-hub-card" aria-label="Arama, filtreleme ve sıralama">
+                <div class="control-hub-header">
+                    <div class="control-hub-title">
+                        <span>🎛️</span>
+                        <h2>Arama, Filtreleme ve Sıralama</h2>
+                    </div>
+                    <div class="toolbar-actions">
+                        <span id="gorevSayisi" class="task-counter">0 görev</span>
+                        <button type="button" id="filtreSifirlaBtn" class="reset-filters-btn" title="Tüm arama, filtre ve sıralamayı sıfırla" hidden>
+                            ↺ Sıfırla
+                        </button>
+                        <button id="ornekYukleBtn" class="secondary-action-btn" type="button" title="Örnek akademik verileri yeniden yükle">📋 Örnekleri Yükle</button>
+                        <button id="temizleBtn" class="clear-btn" type="button">Tamamlananları Temizle</button>
+                    </div>
+                </div>
+
+                <div class="control-square-grid">
+                    <!-- Kare Kutu 1: Arama ve Sıralama -->
+                    <div class="control-square-box">
+                        <span class="control-box-label">🔍 Arama ve Sıralama</span>
+                        <div class="control-box-row">
+                            <div class="search-input-wrap">
+                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input 
+                                    type="text" 
+                                    id="aramaInput" 
+                                    class="search-input" 
+                                    placeholder="Görev veya ders ara... (/)" 
+                                    autocomplete="off"
+                                    aria-label="Görev veya ders ara"
+                                >
+                                <button type="button" id="aramaTemizleBtn" class="search-clear-btn" aria-label="Aramayı temizle" title="Aramayı Temizle">&times;</button>
+                            </div>
+
+                            <select id="siralaSelect" class="control-select" aria-label="Görevleri sırala" title="Sıralama Ölçütü">
+                                <option value="default">↕️ Varsayılan Sıra</option>
+                                <option value="newest">🆕 En Yeni</option>
+                                <option value="oldest">🕰️ En Eski</option>
+                                <option value="titleAsc">🔤 Başlık (A → Z)</option>
+                                <option value="titleDesc">🔤 Başlık (Z → A)</option>
+                                <option value="courseAsc">📚 Ders Adı (A → Z)</option>
+                                <option value="courseDesc">📚 Ders Adı (Z → A)</option>
+                                <option value="dueDateAsc">📅 Teslim Tarihi (En Yakın)</option>
+                                <option value="dueDateDesc">📅 Teslim Tarihi (En Uzak)</option>
+                                <option value="priorityDesc">🔥 Öncelik (Yüksek → Düşük)</option>
+                                <option value="priorityAsc">🌿 Öncelik (Düşük → Yüksek)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Kare Kutu 2: Ders ve Öncelik Filtreleri -->
+                    <div class="control-square-box">
+                        <span class="control-box-label">📚 Ders ve Öncelik Filtresi</span>
+                        <div class="control-box-row two-cols">
+                            <select id="dersFilter" class="control-select" aria-label="Derse göre filtrele" title="Derse Göre Filtrele">
+                                <option value="all">📚 Tüm Dersler</option>
+                            </select>
+
+                            <select id="oncelikFilter" class="control-select" aria-label="Önceliğe göre filtrele" title="Önceliğe Göre Filtrele">
+                                <option value="all">🎯 Tüm Öncelikler</option>
+                                <option value="high">🔴 Yüksek Öncelik</option>
+                                <option value="medium">🟡 Normal Öncelik</option>
+                                <option value="low">🟢 Düşük Öncelik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Kare Kutu 3: Teslim Durumu Filtresi -->
+                    <div class="control-square-box">
+                        <span class="control-box-label">📌 Durum Filtresi</span>
+                        <nav class="filter-nav square-btn-group" aria-label="Durum filtreleri">
+                            <button class="filter-tab active" data-filter="all">Tümü</button>
+                            <button class="filter-tab" data-filter="active">Teslim Edilecekler</button>
+                            <button class="filter-tab" data-filter="urgent">⏰ Yaklaşanlar</button>
+                            <button class="filter-tab" data-filter="overdue">🚨 Gecikenler</button>
+                            <button class="filter-tab" data-filter="completed">✅ Teslim Edilenler</button>
+                        </nav>
+                    </div>
+
+                    <!-- Kare Kutu 4: Görev Türü Filtresi -->
+                    <div class="control-square-box">
+                        <span class="control-box-label">📂 Görev Türü Filtresi</span>
+                        <div class="category-pills square-btn-group">
+                            <button class="cat-pill active" data-type="all">Tümü</button>
+                            <button class="cat-pill" data-type="odev">📝 Ödevler</button>
+                            <button class="cat-pill" data-type="proje">🚀 Projeler</button>
+                            <button class="cat-pill" data-type="sinav">📖 Sınavlar</button>
+                            <button class="cat-pill" data-type="rapor">🔬 Raporlar</button>
+                            <button class="cat-pill" data-type="sunum">🎤 Sunumlar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aktif filtre veya arama varken gösterilen özet bilgi satırı -->
+                <div id="filtreDurumBilgisi" class="filter-status-info" hidden></div>
             </section>
 
             <!-- 
@@ -223,45 +336,6 @@
                     <span>Görev Ekle</span>
                 </button>
             </form>
-
-            <!-- 
-              8. KONTROL VE ARAÇ ÇUBUĞU (TOOLBAR):
-              Ödevleri teslim durumlarına göre filtreleyen sekmeler ve toplu işlem butonları.
-            -->
-            <div class="toolbar">
-                <nav class="filter-nav" aria-label="Durum filtreleri">
-                    <button class="filter-tab active" data-filter="all">Tümü</button>
-                    <button class="filter-tab" data-filter="active">Teslim Edilecekler</button>
-                    <button class="filter-tab" data-filter="urgent">⏰ Yaklaşanlar</button>
-                    <button class="filter-tab" data-filter="overdue">🚨 Gecikenler</button>
-                    <button class="filter-tab" data-filter="completed">✅ Teslim Edilenler</button>
-                </nav>
-
-                <div class="toolbar-actions">
-                    <!-- Bekleyen aktif görev sayısı -->
-                    <span id="gorevSayisi" class="task-counter">0 görev</span>
-                    <!-- Örnek akademik verileri yeniden yükleme butonu -->
-                    <button id="ornekYukleBtn" class="secondary-action-btn" type="button" title="Örnek akademik verileri yeniden yükle">📋 Örnekleri Yükle</button>
-                    <!-- Tamamlanmış tüm görevleri listeden silen buton -->
-                    <button id="temizleBtn" class="clear-btn" type="button">Tamamlananları Temizle</button>
-                </div>
-            </div>
-
-            <!-- 
-              9. GÖREV TÜRÜ FİLTRELEME HAPLARI:
-              Yalnızca belirli türdeki görevleri (Ödevler, Projeler vb.) tek tıkla süzen butonlar.
-            -->
-            <div class="category-filter-bar">
-                <span class="category-filter-label">Tür Filtresi:</span>
-                <div class="category-pills">
-                    <button class="cat-pill active" data-type="all">Tümü</button>
-                    <button class="cat-pill" data-type="odev">📝 Ödevler</button>
-                    <button class="cat-pill" data-type="proje">🚀 Projeler</button>
-                    <button class="cat-pill" data-type="sinav">📖 Sınavlar</button>
-                    <button class="cat-pill" data-type="rapor">🔬 Raporlar</button>
-                    <button class="cat-pill" data-type="sunum">🎤 Sunumlar</button>
-                </div>
-            </div>
 
             <!-- 
               10. AKADEMİK GÖREV LİSTESİ:
@@ -342,6 +416,11 @@
                     </div>
                 </div>
 
+                <div class="modal-form-group">
+                    <label for="editNotInput">Akademik Not / Açıklama</label>
+                    <textarea id="editNotInput" rows="2" placeholder="Varsa ödevle ilgili ek notlar..."></textarea>
+                </div>
+
                 <div class="modal-actions">
                     <button type="button" id="modalIptalBtn" class="btn-cancel">İptal</button>
                     <button type="submit" class="btn-save">Değişiklikleri Kaydet</button>
@@ -349,6 +428,41 @@
             </form>
         </div>
     </div>
+
+    <!-- 
+      11B. ODAKLANMA (POMODORO) ZAMANLAYICI PENCERESİ:
+      Kullanıcının seçtiği bir göreve odaklanarak süreli çalışma oturumu başlatmasını sağlar.
+    -->
+    <aside id="focusWidget" class="focus-widget" aria-label="Odaklanma Zamanlayıcısı" hidden>
+        <div class="focus-widget-header">
+            <div class="focus-widget-title">
+                <span class="focus-pulse-dot" id="focusPulseDot"></span>
+                <span>Odaklanma Zamanlayıcısı</span>
+            </div>
+            <button type="button" id="focusCloseBtn" class="focus-close-btn" aria-label="Zamanlayıcıyı kapat" title="Kapat">&times;</button>
+        </div>
+        <div class="focus-task-info">
+            <span id="focusTaskCourse" class="focus-task-course">Ders</span>
+            <p id="focusTaskTitle" class="focus-task-title">Görev başlığı</p>
+        </div>
+        <div class="focus-presets" role="group" aria-label="Süre seçenekleri">
+            <button type="button" class="focus-preset-btn" data-minutes="15">15 dk</button>
+            <button type="button" class="focus-preset-btn active" data-minutes="25">25 dk</button>
+            <button type="button" class="focus-preset-btn" data-minutes="45">45 dk</button>
+            <button type="button" class="focus-preset-btn" data-minutes="5" data-break="true">5 dk Mola</button>
+        </div>
+        <div class="focus-timer-display">
+            <span id="focusTimerText" class="focus-timer-text">25:00</span>
+            <div class="focus-progress-track">
+                <div id="focusProgressBar" class="focus-progress-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+        <div class="focus-controls">
+            <button type="button" id="focusToggleBtn" class="focus-btn-primary">▶️ Başlat</button>
+            <button type="button" id="focusResetBtn" class="focus-btn-secondary" title="Süreyi sıfırla">🔄 Sıfırla</button>
+            <button type="button" id="focusCompleteTaskBtn" class="focus-btn-success" title="Bu görevi tamamlandı olarak işaretle">✅ Bitir</button>
+        </div>
+    </aside>
 
     <!-- 
       12. BİLDİRİM BALONU (TOAST NOTIFICATION):

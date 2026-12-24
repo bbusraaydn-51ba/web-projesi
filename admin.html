@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<!--
+  ==========================================================================
+  AKADEMİPLAN - YÖNETİM PANELİ (ADMIN PANEL)
+  HTML Yapı Dosyası (admin.html)
+  ==========================================================================
+  Bu sayfa; Dashboard istatistiklerini, son eklenen kayıtları ve tüm akademik
+  görevler üzerinde Ekleme (Create), Listeleme (Read), Güncelleme (Update) ve
+  Silme (Delete) işlemlerini içerir. Yapılan tüm değişiklikler LocalStorage
+  üzerinden ana site (index.html) ile senkronize çalışır.
+-->
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli | AkademiPlan Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+    <!-- Mobil Menü Açıkken Arka Planı Karartan Örtü -->
+    <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop"></div>
+
+    <!--
+      1. SOL DİKEY NAVİGASYON MENÜSÜ (VERTICAL SIDEBAR)
+    -->
+    <aside id="adminSidebar" class="admin-sidebar" aria-label="Yönetim Paneli Menüsü">
+        <div class="admin-sidebar-top">
+            <!-- Marka Başlığı -->
+            <div class="admin-brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-title">AkademiPlan</span>
+                    <span class="admin-brand-sub">Yönetim Paneli</span>
+                </div>
+            </div>
+
+            <!-- Dikey Navigasyon Öğeleri -->
+            <nav class="admin-nav-menu">
+                <span class="admin-menu-label">Yönetim Menüsü</span>
+
+                <button type="button" class="admin-nav-item active" data-view="all">
+                    <span class="admin-nav-item-left">
+                        <span>📊</span>
+                        <span>Dashboard (Genel)</span>
+                    </span>
+                    <span id="sidebarTotalBadge" class="admin-nav-badge">0</span>
+                </button>
+
+                <button type="button" class="admin-nav-item" data-view="form">
+                    <span class="admin-nav-item-left">
+                        <span>➕</span>
+                        <span>Veri Ekle / Güncelle</span>
+                    </span>
+                </button>
+
+                <button type="button" class="admin-nav-item" data-view="table">
+                    <span class="admin-nav-item-left">
+                        <span>📋</span>
+                        <span>Kayıt Listesi (Tablo)</span>
+                    </span>
+                </button>
+
+                <button type="button" class="admin-nav-item" data-view="recent">
+                    <span class="admin-nav-item-left">
+                        <span>🕒</span>
+                        <span>Son Eklenen Kayıtlar</span>
+                    </span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Alt Kısım: Ana Siteye Dönüş Butonu -->
+        <div class="admin-sidebar-footer">
+            <a href="index.html" class="admin-home-btn" title="Kullanıcı tarafına geri dön">
+                <span>←</span>
+                <span>Ana Siteye Dön</span>
+            </a>
+        </div>
+    </aside>
+
+    <!--
+      2. SAĞ ANA YÖNETİM ALANI
+    -->
+    <div class="admin-main">
+        <!-- Üst Çubuk (Topbar) -->
+        <header class="admin-topbar">
+            <div class="admin-topbar-left">
+                <button type="button" id="adminMobileMenuBtn" class="admin-mobile-menu-btn" aria-label="Menüyü aç">☰</button>
+                <div class="admin-topbar-title">
+                    <h1 id="adminViewTitle">Yönetim Paneli (Dashboard)</h1>
+                    <p id="adminDateText">Akademik içerik ve görev veritabanı yönetimi</p>
+                </div>
+            </div>
+
+            <div class="admin-topbar-actions">
+                <button type="button" id="adminQuickNewBtn" class="admin-btn-primary">
+                    <span>➕</span>
+                    <span>Yeni Kayıt Ekle</span>
+                </button>
+                <a href="index.html" class="admin-home-btn-outline" title="Ana Siteye Dön">
+                    <span>🌐</span>
+                    <span>Ana Siteye Dön</span>
+                </a>
+                <button id="adminThemeToggle" class="theme-toggle" aria-label="Temayı Değiştir" title="Temayı Değiştir">
+                    <span class="theme-icon sun-icon">☀️</span>
+                    <span class="theme-icon moon-icon">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Ana İçerik Bölümleri -->
+        <main class="admin-content">
+
+            <!--
+              BÖLÜM A: İSTATİSTİK KARTLARI (DASHBOARD KPI CARDS)
+            -->
+            <section id="adminDashboardStats" class="admin-section-block" aria-label="İstatistik Kartları">
+                <div class="admin-stats-grid">
+                    <div class="stat-card admin-stat-total">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-details">
+                            <span id="adminStatTotal" class="stat-number">0</span>
+                            <span class="stat-label">Toplam Kayıt Sayısı</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-ontime">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-details">
+                            <span id="adminStatOnTime" class="stat-number">0</span>
+                            <span class="stat-label">Zamanında Teslim</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-completed">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-details">
+                            <span id="adminStatCompleted" class="stat-number">0</span>
+                            <span class="stat-label">Tamamlanan Görev</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-pending">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-details">
+                            <span id="adminStatPending" class="stat-number">0</span>
+                            <span class="stat-label">Devam Eden Görev</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-overdue">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-details">
+                            <span id="adminStatOverdue" class="stat-number">0</span>
+                            <span class="stat-label">Geciken Kayıt</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card admin-stat-courses">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-details">
+                            <span id="adminStatCourses" class="stat-number">0</span>
+                            <span class="stat-label">Aktif Ders Sayısı</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!--
+              BÖLÜM B: SON EKLENEN KAYITLAR
+            -->
+            <section id="adminRecentSection" class="admin-section-block admin-panel-card" aria-label="Son Eklenen Kayıtlar">
+                <div class="admin-card-header">
+                    <div class="admin-card-title-wrap">
+                        <h2>🕒 Son Eklenen Kayıtlar</h2>
+                        <p>Sisteme en son eklenen 5 akademik görev kaydı (hızlı düzenleme ve silme destekli)</p>
+                    </div>
+                    <span id="adminRecentSummary" class="task-counter">0 kayıt listelendi</span>
+                </div>
+                <div id="adminRecentList" class="admin-recent-list">
+                    <!-- JS tarafından dinamik olarak doldurulur -->
+                </div>
+            </section>
+
+            <!--
+              BÖLÜM C: VERİ EKLEME VE GÜNCELLEME FORMU (CREATE & UPDATE)
+            -->
+            <section id="adminFormSection" class="admin-section-block admin-panel-card" aria-label="Veri Ekleme ve Güncelleme Formu">
+                <div class="admin-card-header">
+                    <div class="admin-card-title-wrap">
+                        <h2 id="adminFormHeading">➕ Yeni Akademik Kayıt Ekle</h2>
+                        <p id="adminFormSubheading">Zorunlu alanları (<span class="required-star">*</span>) doldurarak yeni kayıt ekleyebilir veya mevcut bir kaydı güncelleyebilirsiniz.</p>
+                    </div>
+                </div>
+
+                <!-- Düzenleme Modu Bilgi Şeridi (Sadece düzenlemede görünür) -->
+                <div id="adminEditBanner" class="admin-edit-banner" hidden>
+                    <span id="adminEditBannerText">✏️ Düzenlenen Kayıt ID: -</span>
+                    <button type="button" id="adminCancelEditTopBtn" class="admin-btn-secondary">✖️ Yeni Kayıt Moduna Dön</button>
+                </div>
+
+                <form id="adminTaskForm" novalidate>
+                    <input type="hidden" id="adminTaskId">
+
+                    <div class="admin-form-grid">
+                        <!-- 1. Alan: Görev / Ödev Başlığı (Zorunlu) -->
+                        <div class="admin-field span-2">
+                            <label for="adminTitle">Görev / Ödev Başlığı <span class="required-star">*</span></label>
+                            <input type="text" id="adminTitle" placeholder="Örn: Veri Yapıları Ağaç Algoritmaları Ödevi" autocomplete="off">
+                            <span id="errTitle" class="field-error"></span>
+                        </div>
+
+                        <!-- 2. Alan: Ders Adı (Zorunlu) -->
+                        <div class="admin-field">
+                            <label for="adminCourse">Ders Adı <span class="required-star">*</span></label>
+                            <input type="text" id="adminCourse" placeholder="Örn: Veri Yapıları" autocomplete="off">
+                            <span id="errCourse" class="field-error"></span>
+                        </div>
+
+                        <!-- 3. Alan: Görev Türü (Zorunlu) -->
+                        <div class="admin-field">
+                            <label for="adminType">Görev Türü <span class="required-star">*</span></label>
+                            <select id="adminType">
+                                <option value="odev">📝 Ödev</option>
+                                <option value="proje">🚀 Dönem Projesi</option>
+                                <option value="sinav">📖 Sınav Hazırlığı</option>
+                                <option value="rapor">🔬 Laboratuvar / Rapor</option>
+                                <option value="sunum">🎤 Sunum</option>
+                            </select>
+                            <span id="errType" class="field-error"></span>
+                        </div>
+
+                        <!-- 4. Alan: Son Teslim Tarihi (Zorunlu) -->
+                        <div class="admin-field">
+                            <label for="adminDueDate">Son Teslim Tarihi <span class="required-star">*</span></label>
+                            <input type="date" id="adminDueDate">
+                            <span id="errDueDate" class="field-error"></span>
+                        </div>
+
+                        <!-- 5. Alan: Öncelik Seviyesi (Zorunlu) -->
+                        <div class="admin-field">
+                            <label for="adminPriority">Öncelik Seviyesi <span class="required-star">*</span></label>
+                            <select id="adminPriority">
+                                <option value="high">🔴 Yüksek Öncelik</option>
+                                <option value="medium" selected>🟡 Normal Öncelik</option>
+                                <option value="low">🟢 Düşük Öncelik</option>
+                            </select>
+                            <span id="errPriority" class="field-error"></span>
+                        </div>
+
+                        <!-- 6. Alan: Tamamlanma Durumu (Zorunlu) -->
+                        <div class="admin-field">
+                            <label for="adminStatus">Tamamlanma Durumu <span class="required-star">*</span></label>
+                            <select id="adminStatus">
+                                <option value="active">⏳ Devam Ediyor (Teslim Edilecek)</option>
+                                <option value="completed">✅ Teslim Edildi (Tamamlandı)</option>
+                            </select>
+                            <span id="errStatus" class="field-error"></span>
+                        </div>
+
+                        <!-- 7. Alan: Akademik Açıklama / Not (Opsiyonel) -->
+                        <div class="admin-field span-2">
+                            <label for="adminNotes">Akademik Açıklama / Not (İsteğe Bağlı)</label>
+                            <textarea id="adminNotes" rows="2" placeholder="Ödev kapsamı, kaynakça veya teslim platformu notu..."></textarea>
+                            <span class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="admin-form-actions">
+                        <button type="submit" id="adminSubmitBtn" class="admin-btn-primary">
+                            <span>💾</span>
+                            <span>Kaydı Ekle</span>
+                        </button>
+                        <button type="button" id="adminResetFormBtn" class="admin-btn-secondary">
+                            <span>↺</span>
+                            <span>Formu Temizle</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!--
+              BÖLÜM D: KAYIT LİSTESİ TABLOSU (READ, SEARCH, UPDATE, DELETE)
+            -->
+            <section id="adminTableSection" class="admin-section-block admin-panel-card" aria-label="Kayıt Listesi Tablosu">
+                <div class="admin-card-header">
+                    <div class="admin-card-title-wrap">
+                        <h2>📋 Tüm Kayıtlar (Veritabanı Tablosu)</h2>
+                        <p>Her kaydın benzersiz ID değeriyle arayın, düzenleyin veya silin.</p>
+                    </div>
+                    <span id="adminTableCountBadge" class="task-counter">Toplam 0 kayıt</span>
+                </div>
+
+                <!-- Arama ve Tablo Filtre Kontrolleri -->
+                <div class="admin-table-controls">
+                    <div class="search-input-wrap">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="adminSearchInput" class="search-input" placeholder="Tabloda ara (ID, başlık, ders adı veya not)..." autocomplete="off">
+                        <button type="button" id="adminSearchClearBtn" class="search-clear-btn" aria-label="Aramayı temizle">&times;</button>
+                    </div>
+
+                    <div class="filter-sort-controls">
+                        <select id="adminFilterType" class="control-select" aria-label="Türe göre filtrele">
+                            <option value="all">📂 Tüm Türler</option>
+                            <option value="odev">📝 Ödev</option>
+                            <option value="proje">🚀 Dönem Projesi</option>
+                            <option value="sinav">📖 Sınav</option>
+                            <option value="rapor">🔬 Rapor / Lab</option>
+                            <option value="sunum">🎤 Sunum</option>
+                        </select>
+
+                        <select id="adminFilterStatus" class="control-select" aria-label="Duruma göre filtrele">
+                            <option value="all">📌 Tüm Durumlar</option>
+                            <option value="active">⏳ Devam Eden</option>
+                            <option value="overdue">⚠️ Geciken</option>
+                            <option value="completed">✅ Tamamlanan</option>
+                        </select>
+
+                        <button type="button" id="adminLoadSamplesBtn" class="secondary-action-btn" title="Örnek verileri yükle">📋 Örnekleri Yükle</button>
+                    </div>
+                </div>
+
+                <!-- Veri Tablosu -->
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Görev Başlığı & Açıklama</th>
+                                <th>Ders Adı</th>
+                                <th>Tür</th>
+                                <th>Son Teslim</th>
+                                <th>Öncelik</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody">
+                            <!-- Kayıt satırları admin.js tarafından oluşturulur -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!--
+      3. SİLME ONAY MODALI (DELETE CONFIRMATION)
+    -->
+    <div id="deleteConfirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="deleteModalTitle">🗑️ Kaydı Silmeyi Onayla</h3>
+                <button type="button" id="deleteModalCloseBtn" class="modal-close-btn" aria-label="Kapat">&times;</button>
+            </div>
+            <div class="delete-confirm-body">
+                <p>Bu kaydı kalıcı olarak silmek istediğinize emin misiniz? Silinen kayıt hem <strong>Yönetim Paneli</strong> hem de <strong>Ana Site</strong> üzerinden kaldırılacaktır.</p>
+                <div id="deleteTargetPreview" class="delete-target-box"></div>
+                <div class="modal-actions">
+                    <button type="button" id="deleteCancelBtn" class="btn-cancel">İptal</button>
+                    <button type="button" id="deleteConfirmBtn" class="admin-btn-danger">🗑️ Evet, Kalıcı Olarak Sil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Balonu (Toast) -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
