@@ -7,6 +7,7 @@
   Bu dosya, web sayfasının tüm iskeletini ve elemanlarını barındırır.
 -->
 <html lang="tr">
+
 <head>
     <!-- Karakter kodlaması (Türkçe karakterlerin düzgün görünmesi için UTF-8) -->
     <meta charset="UTF-8">
@@ -20,11 +21,13 @@
     <!-- Modern Google Fontu (Plus Jakarta Sans) bağlantıları -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Harici CSS stil dosyamızı HTML'e bağlayan etiket -->
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <!-- 
@@ -45,7 +48,8 @@
             <div class="brand">
                 <div class="brand-icon">
                     <!-- Kitap ve ajanda simgesi (Vektörel SVG) -->
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                         <line x1="9" y1="7" x2="15" y2="7"></line>
@@ -68,7 +72,7 @@
                     <span>🛠️</span>
                     <span>Yönetim Paneli</span>
                 </a>
-                
+
                 <!-- Tek tıkla gece moduna geçiş yapan buton -->
                 <button id="themeToggle" class="theme-toggle" aria-label="Temayı Değiştir" title="Temayı Değiştir">
                     <span class="theme-icon sun-icon">☀️</span>
@@ -84,12 +88,13 @@
     -->
     <main class="main-workspace">
         <div class="workspace-container">
-            
+
             <!-- Karşılama Başlığı ve Kompakt Uyarı Alanı -->
             <div class="page-title-area">
                 <div class="page-title-text">
                     <h1>Akademik Görev & Ödev Takibi</h1>
-                    <p>Tüm ders ödevlerinizi, projelerinizi ve sınav hazırlıklarınızı son teslim tarihlerine göre planlayın.</p>
+                    <p>Tüm ders ödevlerinizi, projelerinizi ve sınav hazırlıklarınızı son teslim tarihlerine göre
+                        planlayın.</p>
                 </div>
 
                 <!-- 
@@ -177,10 +182,12 @@
                     </div>
                     <div class="toolbar-actions">
                         <span id="gorevSayisi" class="task-counter">0 görev</span>
-                        <button type="button" id="filtreSifirlaBtn" class="reset-filters-btn" title="Tüm arama, filtre ve sıralamayı sıfırla" hidden>
+                        <button type="button" id="filtreSifirlaBtn" class="reset-filters-btn"
+                            title="Tüm arama, filtre ve sıralamayı sıfırla" hidden>
                             ↺ Sıfırla
                         </button>
-                        <button id="ornekYukleBtn" class="secondary-action-btn" type="button" title="Örnek akademik verileri yeniden yükle">📋 Örnekleri Yükle</button>
+                        <button id="ornekYukleBtn" class="secondary-action-btn" type="button"
+                            title="Örnek akademik verileri yeniden yükle">📋 Örnekleri Yükle</button>
                         <button id="temizleBtn" class="clear-btn" type="button">Tamamlananları Temizle</button>
                     </div>
                 </div>
@@ -191,22 +198,21 @@
                         <span class="control-box-label">🔍 Arama ve Sıralama</span>
                         <div class="control-box-row">
                             <div class="search-input-wrap">
-                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="11" cy="11" r="8"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input 
-                                    type="text" 
-                                    id="aramaInput" 
-                                    class="search-input" 
-                                    placeholder="Görev veya ders ara... (/)" 
-                                    autocomplete="off"
-                                    aria-label="Görev veya ders ara"
-                                >
-                                <button type="button" id="aramaTemizleBtn" class="search-clear-btn" aria-label="Aramayı temizle" title="Aramayı Temizle">&times;</button>
+                                <input type="text" id="aramaInput" class="search-input"
+                                    placeholder="Görev veya ders ara... (/)" autocomplete="off"
+                                    aria-label="Görev veya ders ara">
+                                <button type="button" id="aramaTemizleBtn" class="search-clear-btn"
+                                    aria-label="Aramayı temizle" title="Aramayı Temizle">&times;</button>
                             </div>
 
-                            <select id="siralaSelect" class="control-select" aria-label="Görevleri sırala" title="Sıralama Ölçütü">
+                            <select id="siralaSelect" class="control-select" aria-label="Görevleri sırala"
+                                title="Sıralama Ölçütü">
                                 <option value="default">↕️ Varsayılan Sıra</option>
                                 <option value="newest">🆕 En Yeni</option>
                                 <option value="oldest">🕰️ En Eski</option>
@@ -226,11 +232,13 @@
                     <div class="control-square-box">
                         <span class="control-box-label">📚 Ders ve Öncelik Filtresi</span>
                         <div class="control-box-row two-cols">
-                            <select id="dersFilter" class="control-select" aria-label="Derse göre filtrele" title="Derse Göre Filtrele">
+                            <select id="dersFilter" class="control-select" aria-label="Derse göre filtrele"
+                                title="Derse Göre Filtrele">
                                 <option value="all">📚 Tüm Dersler</option>
                             </select>
 
-                            <select id="oncelikFilter" class="control-select" aria-label="Önceliğe göre filtrele" title="Önceliğe Göre Filtrele">
+                            <select id="oncelikFilter" class="control-select" aria-label="Önceliğe göre filtrele"
+                                title="Önceliğe Göre Filtrele">
                                 <option value="all">🎯 Tüm Öncelikler</option>
                                 <option value="high">🔴 Yüksek Öncelik</option>
                                 <option value="medium">🟡 Normal Öncelik</option>
@@ -277,23 +285,15 @@
                 <div class="form-grid">
                     <!-- 1. Alan: Görev / Ödev Başlığı (Geniş kutu) -->
                     <div class="form-group full-width">
-                        <input 
-                            type="text" 
-                            id="gorevInput" 
-                            placeholder="Ödev veya proje başlığı (Örn: Veritabanı Normalizasyon Raporu)" 
-                            autocomplete="off"
-                            required
-                        >
+                        <input type="text" id="gorevInput"
+                            placeholder="Ödev veya proje başlığı (Örn: Veritabanı Normalizasyon Raporu)"
+                            autocomplete="off" required>
                     </div>
 
                     <!-- 2. Alan: Ders Adı -->
                     <div class="form-group">
-                        <input 
-                            type="text" 
-                            id="dersInput" 
-                            placeholder="Ders Adı (Örn: Matematik, Web Tasarım)"
-                            autocomplete="off"
-                        >
+                        <input type="text" id="dersInput" placeholder="Ders Adı (Örn: Matematik, Web Tasarım)"
+                            autocomplete="off">
                     </div>
 
                     <!-- 3. Alan: Görev Türü Seçimi -->
@@ -309,12 +309,7 @@
 
                     <!-- 4. Alan: Son Teslim Tarihi Seçici -->
                     <div class="form-group">
-                        <input 
-                            type="date" 
-                            id="tarihInput" 
-                            class="form-select date-input"
-                            title="Son Teslim Tarihi"
-                        >
+                        <input type="date" id="tarihInput" class="form-select date-input" title="Son Teslim Tarihi">
                     </div>
 
                     <!-- 5. Alan: Öncelik Seviyesi Seçimi -->
@@ -329,7 +324,8 @@
 
                 <!-- Görevi Kaydetme ve Listeye Ekleme Butonu -->
                 <button type="submit" id="ekleBtn" class="submit-btn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
@@ -352,7 +348,8 @@
                 -->
                 <div id="emptyState" class="empty-state">
                     <div class="empty-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
                         </svg>
@@ -378,7 +375,7 @@
             <form id="editForm" class="modal-form">
                 <!-- Hangi görevin güncellendiğini hafızada tutan gizli kimlik (ID) -->
                 <input type="hidden" id="editTaskId">
-                
+
                 <div class="modal-form-group">
                     <label for="editGorevInput">Ödev / Proje Başlığı</label>
                     <input type="text" id="editGorevInput" required>
@@ -439,7 +436,8 @@
                 <span class="focus-pulse-dot" id="focusPulseDot"></span>
                 <span>Odaklanma Zamanlayıcısı</span>
             </div>
-            <button type="button" id="focusCloseBtn" class="focus-close-btn" aria-label="Zamanlayıcıyı kapat" title="Kapat">&times;</button>
+            <button type="button" id="focusCloseBtn" class="focus-close-btn" aria-label="Zamanlayıcıyı kapat"
+                title="Kapat">&times;</button>
         </div>
         <div class="focus-task-info">
             <span id="focusTaskCourse" class="focus-task-course">Ders</span>
@@ -459,8 +457,10 @@
         </div>
         <div class="focus-controls">
             <button type="button" id="focusToggleBtn" class="focus-btn-primary">▶️ Başlat</button>
-            <button type="button" id="focusResetBtn" class="focus-btn-secondary" title="Süreyi sıfırla">🔄 Sıfırla</button>
-            <button type="button" id="focusCompleteTaskBtn" class="focus-btn-success" title="Bu görevi tamamlandı olarak işaretle">✅ Bitir</button>
+            <button type="button" id="focusResetBtn" class="focus-btn-secondary" title="Süreyi sıfırla">🔄
+                Sıfırla</button>
+            <button type="button" id="focusCompleteTaskBtn" class="focus-btn-success"
+                title="Bu görevi tamamlandı olarak işaretle">✅ Bitir</button>
         </div>
     </aside>
 
@@ -477,4 +477,5 @@
     -->
     <script src="script.js"></script>
 </body>
+
 </html>
