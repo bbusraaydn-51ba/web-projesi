@@ -65,6 +65,12 @@
   * **Veri Güncelleme (Update):** Satırdaki **✏️ Düzenle** butonuna basıldığında mevcut verilerin forma aktarılması ve hem tabloya hem ana siteye yansıtılması.
   * **Veri Silme (Delete):** **🗑️ Sil** butonuna basıldığında kullanıcı onay modalı ile hem yönetim panelinden hem ana siteden kalıcı silme.
 
+### 10. ✨ AkademiAI — Yapay Zekâ Destekli Çalışma Asistanı
+* **Doğal Dilden Görev Oluşturma:** *"Yarın için Fizik 1 vize tekrarını yüksek öncelikle ekle"* gibi doğal Türkçe cümlelerden başlık, ders, tür, tarih, öncelik ve başlangıç notunu otomatik ayrıştırıp görevi oluşturur.
+* **Akıllı Çalışma Önceliği Önerisi (🧠 Bugün Ne Çalışmalıyım?):** Görevleri gecikme durumu, kalan gün, öncelik ve görev türüne göre puanlayarak en acil 3 görevi nedenleriyle önerir.
+* **Görev Bazlı AI Çalışma Planı (✨):** Her görev kartındaki **✨** butonuna basıldığında o ödev/proje/sınava özel 4 adımlı çalışma planı ve tahmini Pomodoro süresi üretir; tek tıkla görev notuna kaydeder.
+* **AI Sohbet & Akademik Özet (💬 / 📊):** Öğrencinin görev verilerini analiz ederek durum özeti, kurtarma planı ve çalışma tavsiyeleri verir. İsteğe bağlı olarak kullanıcı kendi Google Gemini API anahtarını girerek canlı Gemini modeliyle de sohbet edebilir (anahtar olmadan yerleşik Akıllı Akademik Motor her zaman çalışır).
+
 ---
 
 ## 📁 Proje Dosya Yapısı
@@ -72,13 +78,13 @@
 ```
 WEB ARAYUZ/
 │
-├── index.html        # Ana kullanıcı arayüzü (öğrenci görev takibi, arama/sıralama, odak zamanlayıcı)
+├── index.html        # Ana kullanıcı arayüzü (öğrenci görev takibi, AkademiAI, kare filtre paneli, Pomodoro)
 ├── admin.html        # Yönetim paneli (Dashboard, sol dikey menü, CRUD formu ve veri tablosu)
-├── style.css         # Modern CSS3 stilleri, CSS değişkenleri, Dark Mode, Admin Panel ve responsive kurallar
-├── script.js         # Ana site mantığı, tarih algoritması, konfeti, Pomodoro ve LocalStorage senkronizasyonu
+├── style.css         # Modern CSS3 stilleri, CSS değişkenleri, Dark Mode, Admin Panel, AI Drawer ve responsive kurallar
+├── script.js         # Ana site mantığı, AkademiAI motoru, tarih algoritması, konfeti, Pomodoro ve LocalStorage
 ├── admin.js          # Yönetim paneli mantığı (CRUD, doğrulama, tablo arama, onaylı silme, Dashboard)
 ├── README.md         # Proje tanıtım ve kullanım kılavuzu
-└── AI_LOG (1).md     # Yapay zeka ile geliştirme süreci ve sürüm günlüğü
+└── ai-log.md         # Yapay zeka ile geliştirme süreci ve final AI özellik günlüğü
 ```
 
 ---

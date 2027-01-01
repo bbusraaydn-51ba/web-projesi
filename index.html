@@ -67,6 +67,12 @@
                 <!-- JavaScript buraya otomatik günün tarihini yazar -->
                 <p id="currentDate" class="subtitle">Bugünün Tarihi</p>
 
+                <!-- AkademiAI Akıllı Asistan Butonu -->
+                <button type="button" id="aiOpenBtn" class="ai-nav-btn" title="AkademiAI Akıllı Çalışma Asistanını Aç">
+                    <span>✨</span>
+                    <span>AkademiAI</span>
+                </button>
+
                 <!-- Yönetim Paneli (Admin Panel) geçiş butonu -->
                 <a href="admin.html" class="admin-nav-btn" title="Yönetim Panelini Aç">
                     <span>🛠️</span>
@@ -278,6 +284,47 @@
             </section>
 
             <!-- 
+              6C. AKADEMİ-AI AKILLI ÇALIŞMA ASİSTANI VE DOĞAL DİLLE GÖREV ÜRETİCİ:
+              Doğal Türkçe cümleden otomatik görev ayrıştırma, akıllı çalışma önerisi
+              ve kişiselleştirilmiş akademik özet üreten yapay zekâ modülü.
+            -->
+            <section class="ai-studio-card" aria-label="AkademiAI Akıllı Asistan">
+                <div class="ai-studio-header">
+                    <div class="ai-studio-title">
+                        <span class="ai-spark-badge">✨ AI</span>
+                        <div>
+                            <h2>AkademiAI Akıllı Çalışma Asistanı</h2>
+                            <p>Tek cümle yazarak otomatik görev oluşturun veya mevcut ödevlerinize göre akıllı çalışma planı alın.</p>
+                        </div>
+                    </div>
+                    <div class="ai-quick-actions">
+                        <button type="button" id="aiRecommendBtn" class="ai-action-chip" title="Görevlerini öncelik ve tarihe göre analiz edip çalışma sırası önerir">🧠 Bugün Ne Çalışmalıyım?</button>
+                        <button type="button" id="aiSummaryBtn" class="ai-action-chip" title="Mevcut tüm ders ve ödevlerin yapay zekâ özetini çıkarır">📊 Akademik Özet</button>
+                        <button type="button" id="aiChatToggleBtn" class="ai-action-chip ai-action-primary">💬 AI Sohbet</button>
+                    </div>
+                </div>
+
+                <form id="aiNaturalForm" class="ai-natural-form">
+                    <div class="ai-input-wrap">
+                        <span class="ai-input-icon" aria-hidden="true">🤖</span>
+                        <input
+                            type="text"
+                            id="aiNaturalInput"
+                            class="ai-natural-input"
+                            placeholder="Örn: Yarın için Fizik 1 vize tekrarını yüksek öncelikle ekle"
+                            autocomplete="off"
+                            aria-label="Doğal dille görev komutu yazın"
+                        >
+                        <button type="submit" id="aiNaturalBtn" class="ai-generate-btn">
+                            <span>✨</span>
+                            <span>AI ile Görev Oluştur</span>
+                        </button>
+                    </div>
+                </form>
+                <div id="aiInlineFeedback" class="ai-inline-feedback" hidden></div>
+            </section>
+
+            <!-- 
               7. YENİ GÖREV EKLEME FORMU:
               Öğrencinin yeni ödev, proje veya sınav görevi girdiği 5 alanlı form.
             -->
@@ -462,6 +509,61 @@
             <button type="button" id="focusCompleteTaskBtn" class="focus-btn-success"
                 title="Bu görevi tamamlandı olarak işaretle">✅ Bitir</button>
         </div>
+    </aside>
+
+    <!-- 
+      11C. AKADEMİ-AI SOHBET VE AKILLI PLANLAMA PANELİ (AI CHATBOT DRAWER):
+      Öğrencinin akademik görevleriyle ilgili sohbet edebileceği, çalışma planı ve
+      görev bazlı adım önerileri alabileceği yapay zekâ asistan penceresi.
+    -->
+    <aside id="aiPanel" class="ai-drawer" role="dialog" aria-label="AkademiAI Sohbet Asistanı" hidden>
+        <div class="ai-drawer-header">
+            <div class="ai-drawer-brand">
+                <span class="ai-avatar">🤖</span>
+                <div>
+                    <h3>AkademiAI Asistanı</h3>
+                    <span id="aiModeLabel" class="ai-mode-badge">Akıllı Akademik Motor</span>
+                </div>
+            </div>
+            <div class="ai-drawer-head-btns">
+                <button type="button" id="aiSettingsToggleBtn" class="ai-icon-btn" title="İsteğe Bağlı Gemini API Ayarı" aria-label="AI Ayarları">⚙️</button>
+                <button type="button" id="aiCloseBtn" class="ai-icon-btn" title="Kapat" aria-label="AI Panelini Kapat">&times;</button>
+            </div>
+        </div>
+
+        <!-- İsteğe Bağlı Gemini API Anahtarı Ayar Çubuğu -->
+        <div id="aiSettingsBar" class="ai-settings-bar" hidden>
+            <label for="aiApiKeyInput">İsteğe Bağlı Google Gemini API Anahtarı (Boş bırakılırsa yerleşik AI motoru çalışır):</label>
+            <div class="ai-settings-row">
+                <input type="password" id="aiApiKeyInput" placeholder="AIza... (Opsiyonel)" autocomplete="off">
+                <button type="button" id="aiSaveKeyBtn" class="ai-small-btn">Kaydet</button>
+                <button type="button" id="aiClearKeyBtn" class="ai-small-btn ai-small-btn-muted">Temizle</button>
+            </div>
+        </div>
+
+        <!-- Sohbet Mesajları -->
+        <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
+
+        <!-- Hızlı Soru Önerileri -->
+        <div class="ai-quick-chips" role="group" aria-label="Hızlı yapay zekâ soruları">
+            <button type="button" class="ai-chip-btn" data-prompt="Bugün önce hangi göreve çalışmalıyım?">🧠 Öncelik Öner</button>
+            <button type="button" class="ai-chip-btn" data-prompt="Geciken ve acil görevlerim için kurtarma planı yap">🚨 Kurtarma Planı</button>
+            <button type="button" class="ai-chip-btn" data-prompt="Ders bazlı akademik durumumu özetle">📊 Durum Özeti</button>
+            <button type="button" class="ai-chip-btn" data-prompt="Verimli çalışma ve odaklanma tavsiyesi ver">⏱️ Çalışma Tavsiyesi</button>
+        </div>
+
+        <!-- Sohbet Giriş Formu -->
+        <form id="aiChatForm" class="ai-chat-form">
+            <input
+                type="text"
+                id="aiChatInput"
+                class="ai-chat-input"
+                placeholder="Asistana bir soru sor veya görev yaz..."
+                autocomplete="off"
+                aria-label="AkademiAI'ye mesaj yaz"
+            >
+            <button type="submit" id="aiChatSendBtn" class="ai-chat-send-btn">Gönder</button>
+        </form>
     </aside>
 
     <!-- 

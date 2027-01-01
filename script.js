@@ -213,7 +213,30 @@ const elements = {
     focusProgressBar: document.getElementById("focusProgressBar"),
     focusToggleBtn: document.getElementById("focusToggleBtn"),
     focusResetBtn: document.getElementById("focusResetBtn"),
-    focusCompleteTaskBtn: document.getElementById("focusCompleteTaskBtn")
+    focusCompleteTaskBtn: document.getElementById("focusCompleteTaskBtn"),
+
+    // AkademiAI Yapay Zekâ Asistan Elemanları
+    aiOpenBtn: document.getElementById("aiOpenBtn"),
+    aiNaturalForm: document.getElementById("aiNaturalForm"),
+    aiNaturalInput: document.getElementById("aiNaturalInput"),
+    aiNaturalBtn: document.getElementById("aiNaturalBtn"),
+    aiInlineFeedback: document.getElementById("aiInlineFeedback"),
+    aiRecommendBtn: document.getElementById("aiRecommendBtn"),
+    aiSummaryBtn: document.getElementById("aiSummaryBtn"),
+    aiChatToggleBtn: document.getElementById("aiChatToggleBtn"),
+    aiPanel: document.getElementById("aiPanel"),
+    aiModeLabel: document.getElementById("aiModeLabel"),
+    aiSettingsToggleBtn: document.getElementById("aiSettingsToggleBtn"),
+    aiSettingsBar: document.getElementById("aiSettingsBar"),
+    aiApiKeyInput: document.getElementById("aiApiKeyInput"),
+    aiSaveKeyBtn: document.getElementById("aiSaveKeyBtn"),
+    aiClearKeyBtn: document.getElementById("aiClearKeyBtn"),
+    aiCloseBtn: document.getElementById("aiCloseBtn"),
+    aiMessages: document.getElementById("aiMessages"),
+    aiChipBtns: document.querySelectorAll(".ai-chip-btn"),
+    aiChatForm: document.getElementById("aiChatForm"),
+    aiChatInput: document.getElementById("aiChatInput"),
+    aiChatSendBtn: document.getElementById("aiChatSendBtn")
 };
 
 // ============================================================================
@@ -549,22 +572,22 @@ function generateUniqueTaskId() {
 }
 
 // Yeni bir akademik görev ekler
-function addTask(title, course, type, dueDate, priority) {
+function addTask(title, course, type, dueDate, priority, notes = "") {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
         showToast("Lütfen bir ödev/proje başlığı yazın!");
-        return;
+        return null;
     }
 
     const newTask = {
         id: generateUniqueTaskId(),
         text: trimmedTitle,
-        course: course.trim() || "Genel Ders",
+        course: (course || "").trim() || "Genel Ders",
         type: type || "odev",
         dueDate: dueDate || "",
         priority: priority || "medium",
-        notes: "",
+        notes: (notes || "").trim(),
         focusSessions: 0,
         completed: false,
         completedAt: null,
@@ -575,6 +598,7 @@ function addTask(title, course, type, dueDate, priority) {
     saveState();
     renderTasks();
     showToast("Akademik görev başarıyla eklendi.");
+    return newTask;
 }
 
 // Görevin tamamlandı durumunu değiştirir ve tamamlanma anını kaydeder
@@ -1063,6 +1087,737 @@ function closeFocusTimer() {
 }
 
 // ============================================================================
+// 11D. AKADEMİ-AI YAPAY ZEKÂ ASİSTANI MOTORU (DOĞAL DİL, ÖNERİ VE SOHBET)
+// ============================================================================
+const AI_KEY_STORAGE = "akademiplan_gemini_key";
+
+const aiState = {
+    isOpen: false,
+    isBusy: false,
+    initialized: false,
+    apiKey: localStorage.getItem(AI_KEY_STORAGE) || ""
+};
+
+// AI mod etiketini günceller (Yerel Akıllı Motor veya İsteğe Bağlı Gemini LLM)
+function updateAiModeBadge() {
+    if (!elements.aiModeLabel) return;
+    if (aiState.apiKey) {
+        elements.aiModeLabel.textContent = "Gemini AI Bağlı";
+        elements.aiModeLabel.classList.add("is-cloud");
+    } else {
+        elements.aiModeLabel.textContent = "Akıllı Akademik Motor";
+        elements.aiModeLabel.classList.remove("is-cloud");
+    }
+}
+
+// Türkçe ay isimlerinden tarih çözmek için tablo
+const TR_MONTHS = {
+    ocak: 0, "şubat": 1, subat: 1, mart: 2, nisan: 3, "mayıs": 4, mayis: 4,
+    haziran: 5, temmuz: 6, "ağustos": 7, agustos: 7, "eylül": 8, eylul: 8,
+    ekim: 9, "kasım": 10, kasim: 10, "aralık": 11, aralik: 11
+};
+
+// Yaygın üniversite ders adları sözlüğü (mevcut görevlerdeki derslerle birleştirilir)
+const KNOWN_COURSES = [
+    "Web Tasarımı", "Veritabanı Yönetimi", "Matematik 1", "Matematik 2",
+    "Yazılım Mühendisliği", "Fizik 1", "Fizik 2", "Mühendislik Etiği",
+    "Veri Yapıları", "Algoritma Analizi", "İşletim Sistemleri", "Bilgisayar Ağları",
+    "Yapay Zeka", "Nesne Yönelimli Programlama", "İngilizce", "Lineer Cebir",
+    "Olasılık ve İstatistik", "Diferansiyel Denklemler"
+];
+
+// Görev türü ve ders adına göre akıllı 4 adımlı çalışma planı üretir
+function buildStudyPlanData(title, course, type, priority) {
+    const safeCourse = course || "Genel Ders";
+    const typePlans = {
+        proje: {
+            pomodoros: priority === "high" ? 6 : 4,
+            steps: [
+                `1) ${safeCourse} proje isterlerini ve teslim kriterlerini maddeler halinde çıkar.`,
+                `2) Temel iskeleti / arayüzü veya mimariyi kur (${title}).`,
+                "3) Ana fonksiyonları geliştirip uç durumları test et.",
+                "4) Son kontrolleri, dokümantasyonu ve teslim yüklemesini tamamla."
+            ]
+        },
+        sinav: {
+            pomodoros: priority === "high" ? 5 : 3,
+            steps: [
+                `1) ${safeCourse} ders notlarını ve ana başlıkları hızlıca özetle.`,
+                "2) Zorlandığın konu ve formülleri ayrı bir çalışma kağıdına çıkar.",
+                "3) Çıkmış sorular veya örnek problemler üzerinden pratik yap.",
+                "4) Sınav öncesi son 25 dk hızlı tekrar ve eksik kapatma uygula."
+            ]
+        },
+        rapor: {
+            pomodoros: 3,
+            steps: [
+                `1) ${safeCourse} deney/analiz verilerini ve kaynakları derle.`,
+                "2) Giriş, yöntem ve bulgular bölümlerini taslak olarak yaz.",
+                "3) Tablo, grafik veya diyagramları ekleyip biçimlendirmeyi kontrol et.",
+                "4) Yazım denetimi yapıp PDF formatında teslim için hazırla."
+            ]
+        },
+        sunum: {
+            pomodoros: 3,
+            steps: [
+                `1) ${title} için 8-12 slaytlık akış planı oluştur.`,
+                "2) Her slayta kısa anahtar maddeler ve açıklayıcı görseller ekle.",
+                "3) Süre tutarak en az 2 kez sesli sunum provası yap.",
+                "4) Olası jüri/hoca sorularına karşı kısa notlar hazırla."
+            ]
+        },
+        odev: {
+            pomodoros: priority === "high" ? 3 : 2,
+            steps: [
+                `1) ${safeCourse} ödev yönergesini okuyup istenen çıktıları netleştir.`,
+                `2) Çözüm veya araştırma aşamasına odaklan (${title}).`,
+                "3) Cevapları/kodu kontrol edip temiz biçimde düzenle.",
+                "4) Son teslim saatinden önce sisteme yükleyip onayı kontrol et."
+            ]
+        }
+    };
+
+    return typePlans[type] || typePlans.odev;
+}
+
+// Doğal Türkçe cümleden görev alanlarını otomatik ayrıştıran AI NLP fonksiyonu
+function parseNaturalLanguageTask(rawText) {
+    const original = (rawText || "").trim();
+    if (!original) return null;
+
+    let working = original;
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    const addDays = (days) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() + days);
+        return formatDateString(d);
+    };
+
+    // 1. Tarih ayrıştırma
+    let dueDate = "";
+    let dateLabel = "Tarih belirtilmedi";
+
+    const isoMatch = working.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+    const trDateMatch = working.match(/\b(\d{1,2})[./](\d{1,2})(?:[./](20\d{2}))?\b/);
+    const inDaysMatch = working.match(/\b(\d{1,2})\s*g[uü]n\s*sonra(?:ya|ki|si|s[ıi])?\b/i);
+    const inWeeksMatch = working.match(/\b(\d{1,2})\s*hafta\s*sonra(?:ya)?\b/i);
+    const monthNameMatch = working.match(/\b(\d{1,2})\s+(ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik)\b/i);
+
+    if (isoMatch) {
+        dueDate = isoMatch[1];
+        dateLabel = dueDate;
+        working = working.replace(isoMatch[0], " ");
+    } else if (trDateMatch) {
+        const day = Number(trDateMatch[1]);
+        const month = Number(trDateMatch[2]) - 1;
+        const year = trDateMatch[3] ? Number(trDateMatch[3]) : now.getFullYear();
+        const candidate = new Date(year, month, day);
+        if (!Number.isNaN(candidate.getTime())) {
+            dueDate = formatDateString(candidate);
+            dateLabel = `${day}.${month + 1}.${year}`;
+        }
+        working = working.replace(trDateMatch[0], " ");
+    } else if (inDaysMatch) {
+        const days = Number(inDaysMatch[1]);
+        dueDate = addDays(days);
+        dateLabel = `${days} gün sonra (${dueDate})`;
+        working = working.replace(inDaysMatch[0], " ");
+    } else if (inWeeksMatch) {
+        const days = Number(inWeeksMatch[1]) * 7;
+        dueDate = addDays(days);
+        dateLabel = `${inWeeksMatch[1]} hafta sonra (${dueDate})`;
+        working = working.replace(inWeeksMatch[0], " ");
+    } else if (monthNameMatch) {
+        const day = Number(monthNameMatch[1]);
+        const monthName = monthNameMatch[2].toLocaleLowerCase("tr-TR");
+        const monthIdx = TR_MONTHS[monthName];
+        if (monthIdx !== undefined) {
+            let year = now.getFullYear();
+            const candidate = new Date(year, monthIdx, day);
+            if (candidate < now) candidate.setFullYear(year + 1);
+            dueDate = formatDateString(candidate);
+            dateLabel = `${day} ${monthNameMatch[2]} (${dueDate})`;
+        }
+        working = working.replace(monthNameMatch[0], " ");
+    } else if (/\bbug[uü]n\b/i.test(working)) {
+        dueDate = addDays(0);
+        dateLabel = `Bugün (${dueDate})`;
+        working = working.replace(/\bbug[uü]n(?:\s*i[cç]in|\s*e)?\b/i, " ");
+    } else if (/\byar[ıi]n\b/i.test(working)) {
+        dueDate = addDays(1);
+        dateLabel = `Yarın (${dueDate})`;
+        working = working.replace(/\byar[ıi]n(?:\s*i[cç]in|\s*a)?\b/i, " ");
+    } else if (/\b[oö]b[uü]r\s*g[uü]n\b/i.test(working)) {
+        dueDate = addDays(2);
+        dateLabel = `2 gün sonra (${dueDate})`;
+        working = working.replace(/\b[oö]b[uü]r\s*g[uü]n(?:\s*i[cç]in)?\b/i, " ");
+    } else if (/\b(haftaya|gelecek\s*hafta)\b/i.test(working)) {
+        dueDate = addDays(7);
+        dateLabel = `Haftaya (${dueDate})`;
+        working = working.replace(/\b(haftaya|gelecek\s*hafta)(?:\s*i[cç]in)?\b/i, " ");
+    }
+
+    // 2. Öncelik ayrıştırma
+    let priority = "medium";
+    if (/(y[uü]ksek\s*[oö]ncelik(?:le|li)?|acil(?:\s*olarak)?|kritik|[oö]nemli|hemen)/i.test(working)) {
+        priority = "high";
+        working = working.replace(/(y[uü]ksek\s*[oö]ncelik(?:le|li)?|acil(?:\s*olarak)?|kritik|[oö]nemli|hemen)/gi, " ");
+    } else if (/(d[uü][sş][uü]k\s*[oö]ncelik(?:le|li)?|rahat|acelesi\s*yok)/i.test(working)) {
+        priority = "low";
+        working = working.replace(/(d[uü][sş][uü]k\s*[oö]ncelik(?:le|li)?|rahat|acelesi\s*yok)/gi, " ");
+    } else if (/normal\s*[oö]ncelik(?:le|li)?/i.test(working)) {
+        priority = "medium";
+        working = working.replace(/normal\s*[oö]ncelik(?:le|li)?/gi, " ");
+    }
+
+    // 3. Görev türü ayrıştırma
+    let type = "odev";
+    if (/(s[ıi]nav|vize|final|quiz|b[uü]t[uü]nleme)/i.test(original)) {
+        type = "sinav";
+        if (priority === "medium" && /(vize|final)/i.test(original)) priority = "high";
+    } else if (/(proje|tasar[ıi]m|uygulama|prototip)/i.test(original)) {
+        type = "proje";
+    } else if (/(rapor|lab|laboratuvar|deney)/i.test(original)) {
+        type = "rapor";
+    } else if (/(sunum|slayt|seminer)/i.test(original)) {
+        type = "sunum";
+    }
+
+    // 4. Ders adı ayrıştırma (mevcut dersler + bilinen dersler + "<Ders> dersi")
+    const allKnownCourses = Array.from(
+        new Set([...state.tasks.map(t => t.course).filter(Boolean), ...KNOWN_COURSES])
+    ).sort((a, b) => b.length - a.length);
+
+    let detectedCourse = "";
+    const lowerOriginal = original.toLocaleLowerCase("tr-TR");
+    for (const c of allKnownCourses) {
+        if (c === "Genel Ders") continue;
+        const lowerC = c.toLocaleLowerCase("tr-TR");
+        if (lowerOriginal.includes(lowerC)) {
+            detectedCourse = c;
+            break;
+        }
+    }
+
+    if (!detectedCourse) {
+        const explicitCourseMatch = original.match(/([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s]{2,24}?)\s+dersi(?:'?n(?:i|e|de|den)?)?\b/i);
+        if (explicitCourseMatch) {
+            detectedCourse = explicitCourseMatch[1].trim();
+        } else {
+            const firstTwoWords = working.replace(/\b(i[cç]in|ekle|olu[sş]tur|kaydet|yaz|var|laz[ıi]m)\b/gi, "").trim().split(/\s+/);
+            if (firstTwoWords.length >= 2 && /^(matematik|fizik|kimya|biyoloji|t[uü]rk[cç]e|tarih|ingilizce|algoritma|veritaban[ıi]|web|yaz[ıi]l[ıi]m|yapay)/i.test(firstTwoWords[0])) {
+                detectedCourse = /^\d+$/.test(firstTwoWords[1]) ? `${firstTwoWords[0]} ${firstTwoWords[1]}` : firstTwoWords[0];
+            }
+        }
+    }
+
+    const finalCourse = detectedCourse || "Genel Ders";
+
+    // 5. Başlık temizleme
+    let cleanedTitle = working
+        .replace(/\b(i[cç]in|g[oö]revi(?:ni)?|kayd[ıi](?:n[ıi])?|ekle|olu[sş]tur|kaydet|planla|teslimi?\s*var)\b/gi, " ")
+        .replace(/\s{2,}/g, " ")
+        .replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, "")
+        .trim();
+
+    if (!cleanedTitle) {
+        cleanedTitle = `${finalCourse} ${(TASK_TYPES[type] && TASK_TYPES[type].label) || "Görevi"}`;
+    } else {
+        cleanedTitle = cleanedTitle.charAt(0).toLocaleUpperCase("tr-TR") + cleanedTitle.slice(1);
+    }
+
+    const plan = buildStudyPlanData(cleanedTitle, finalCourse, type, priority);
+    const autoNotes = `🤖 AI Önerisi (~${plan.pomodoros} Pomodoro): ${plan.steps[0]} ${plan.steps[1]}`;
+
+    return {
+        text: cleanedTitle,
+        course: finalCourse,
+        type,
+        dueDate,
+        dateLabel,
+        priority,
+        notes: autoNotes
+    };
+}
+
+// Göreve özel aciliyet / risk puanı hesaplar (Akıllı Öneri Motoru)
+function computeTaskUrgencyScore(task) {
+    if (task.completed) return -1;
+
+    let score = 0;
+    const reasons = [];
+
+    const priorityScores = { high: 45, medium: 22, low: 8 };
+    score += priorityScores[task.priority] || 20;
+    if (task.priority === "high") reasons.push("Yüksek öncelik");
+
+    const typeScores = { sinav: 20, proje: 16, sunum: 12, rapor: 10, odev: 8 };
+    score += typeScores[task.type] || 8;
+
+    if (task.dueDate) {
+        const diff = getDaysDifference(task.dueDate);
+        if (diff < 0) {
+            score += 75 + Math.min(30, Math.abs(diff) * 6);
+            reasons.push(`${Math.abs(diff)} gün gecikmiş`);
+        } else if (diff === 0) {
+            score += 65;
+            reasons.push("Bugün son gün");
+        } else if (diff === 1) {
+            score += 48;
+            reasons.push("Yarın son gün");
+        } else if (diff <= 3) {
+            score += 34;
+            reasons.push(`${diff} gün kaldı`);
+        } else if (diff <= 7) {
+            score += 18;
+            reasons.push(`${diff} gün içinde teslim`);
+        }
+    }
+
+    if ((task.focusSessions || 0) === 0) {
+        score += 6;
+        reasons.push("Henüz odak oturumu başlatılmamış");
+    }
+
+    return { score, reasons };
+}
+
+// Bugün çalışılması gereken en öncelikli 3 görevi analiz eder
+function buildSmartRecommendations() {
+    const active = state.tasks.filter(t => !t.completed);
+    if (active.length === 0) {
+        return {
+            title: "🎉 Harika! Bekleyen Görev Kalmadı",
+            body: "Tüm akademik görevlerini tamamlamış görünüyorsun. Yeni bir ödev veya sınav hazırlığı ekleyerek haftanı planlayabilirsin.",
+            items: []
+        };
+    }
+
+    const ranked = active
+        .map(task => {
+            const analysis = computeTaskUrgencyScore(task);
+            const plan = buildStudyPlanData(task.text, task.course, task.type, task.priority);
+            return { task, ...analysis, pomodoros: plan.pomodoros };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+    return {
+        title: "🧠 AkademiAI Günlük Çalışma Öncelik Planı",
+        body: `Toplam ${active.length} aktif görevin teslim tarihi, öncelik ve gecikme riskine göre sıralandı. İlk başlaman gerekenler:`,
+        items: ranked
+    };
+}
+
+// Tüm dersler ve teslimatlar için özet istatistik metni oluşturur
+function buildAcademicSummary() {
+    const total = state.tasks.length;
+    const completed = state.tasks.filter(t => t.completed).length;
+    const active = state.tasks.filter(t => !t.completed);
+    const overdue = active.filter(t => t.dueDate && getDaysDifference(t.dueDate) < 0);
+    const urgent = active.filter(t => {
+        if (!t.dueDate) return false;
+        const d = getDaysDifference(t.dueDate);
+        return d >= 0 && d <= 3;
+    });
+    const onTime = state.tasks.filter(t => isDeliveredOnTime(t)).length;
+    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    // Ders bazlı aktif yük dağılımı
+    const courseCounts = {};
+    active.forEach(t => {
+        const c = t.course || "Genel Ders";
+        courseCounts[c] = (courseCounts[c] || 0) + 1;
+    });
+    const busiestCourse = Object.entries(courseCounts).sort((a, b) => b[1] - a[1])[0];
+
+    const lines = [
+        `• Genel İlerleme: %${percent} (${completed}/${total} tamamlandı, ${onTime} tanesi zamanında teslim edildi).`,
+        `• Acil Durum: ${overdue.length} gecikmiş, ${urgent.length} yaklaşan (0-3 gün) görev bulunuyor.`,
+        busiestCourse
+            ? `• En Yoğun Ders: ${busiestCourse[0]} (${busiestCourse[1]} aktif görev).`
+            : "• Şu an aktif ders yükü bulunmuyor."
+    ];
+
+    if (overdue.length > 0) {
+        lines.push(`• Öneri: Önce "${overdue[0].text}" (${overdue[0].course}) görevini kapatarak gecikme riskini azalt.`);
+    } else if (urgent.length > 0) {
+        lines.push(`• Öneri: Yaklaşan "${urgent[0].text}" görevi için 25 dakikalık bir odak oturumu başlat.`);
+    } else {
+        lines.push("• Öneri: Teslim tarihlerin kontrol altında! Sınav ve projeler için erken hazırlığa başlayabilirsin.");
+    }
+
+    return lines.join("\n");
+}
+
+// AI Sohbet penceresine mesaj balonu ekler
+function appendAiMessage(role, text, options = {}) {
+    if (!elements.aiMessages) return null;
+
+    const msg = document.createElement("div");
+    msg.className = `ai-msg ai-msg-${role}`;
+
+    const content = document.createElement("div");
+    content.className = "ai-msg-content";
+
+    if (options.title) {
+        const heading = document.createElement("strong");
+        heading.className = "ai-msg-title";
+        heading.textContent = options.title;
+        content.appendChild(heading);
+    }
+
+    const body = document.createElement("p");
+    body.className = "ai-msg-text";
+    body.textContent = text;
+    content.appendChild(body);
+
+    if (Array.isArray(options.bullets) && options.bullets.length > 0) {
+        const ul = document.createElement("ul");
+        ul.className = "ai-msg-list";
+        options.bullets.forEach(itemText => {
+            const li = document.createElement("li");
+            li.textContent = itemText;
+            ul.appendChild(li);
+        });
+        content.appendChild(ul);
+    }
+
+    if (options.actionButton) {
+        const actBtn = document.createElement("button");
+        actBtn.type = "button";
+        actBtn.className = "ai-msg-action-btn";
+        actBtn.textContent = options.actionButton.label;
+        actBtn.addEventListener("click", () => options.actionButton.onClick(actBtn));
+        content.appendChild(actBtn);
+    }
+
+    msg.appendChild(content);
+    elements.aiMessages.appendChild(msg);
+    elements.aiMessages.scrollTop = elements.aiMessages.scrollHeight;
+    return msg;
+}
+
+// AI Sohbet penceresini açar / kapatır
+function toggleAiPanel(forceOpen = null) {
+    if (!elements.aiPanel) return;
+
+    const shouldOpen = forceOpen !== null ? forceOpen : elements.aiPanel.hidden;
+    aiState.isOpen = shouldOpen;
+    elements.aiPanel.hidden = !shouldOpen;
+
+    if (shouldOpen) {
+        updateAiModeBadge();
+        if (!aiState.initialized) {
+            aiState.initialized = true;
+            appendAiMessage(
+                "assistant",
+                "Merhaba! Ben AkademiAI. Ödevlerini analiz edip çalışma sırası önerebilir, görevlerin için adım adım plan oluşturabilir veya tek cümlenden yeni görev ekleyebilirim.",
+                { title: "✨ AkademiAI Hazır" }
+            );
+        }
+        if (elements.aiChatInput) {
+            elements.aiChatInput.focus();
+        }
+    }
+}
+
+// Seçili görev kartı için adım adım AI çalışma planı oluşturur
+function openAiPlanForTask(taskId) {
+    const task = state.tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    toggleAiPanel(true);
+    const plan = buildStudyPlanData(task.text, task.course, task.type, task.priority);
+    const typeLabel = (TASK_TYPES[task.type] && TASK_TYPES[task.type].label) || "Görev";
+    const deadlineInfo = getDeadlineInfo(task.dueDate, task.completed, task);
+    const planNotesText = `🤖 AI Çalışma Planı (~${plan.pomodoros} Pomodoro): ${plan.steps.join(" ")}`;
+
+    appendAiMessage("user", `"${task.text}" için çalışma planı hazırla.`);
+    appendAiMessage(
+        "assistant",
+        `📚 ${task.course} • ${typeLabel} • ${deadlineInfo.text}\n⏱️ Tahmini Süre: ${plan.pomodoros} × 25 dk Pomodoro`,
+        {
+            title: `✨ ${task.text} — Adım Adım Plan`,
+            bullets: plan.steps,
+            actionButton: {
+                label: "📝 Bu Planı Görev Notuna Kaydet",
+                onClick: (btn) => {
+                    state.tasks = state.tasks.map(t => (
+                        t.id === task.id ? { ...t, notes: planNotesText } : t
+                    ));
+                    saveState();
+                    renderTasks();
+                    btn.disabled = true;
+                    btn.textContent = "✅ Görev Notuna Kaydedildi";
+                    showToast("AI çalışma planı görevin notuna eklendi!");
+                }
+            }
+        }
+    );
+}
+
+// Akıllı öneri yanıtını sohbet penceresinde gösterir
+function showAiRecommendations() {
+    toggleAiPanel(true);
+    const rec = buildSmartRecommendations();
+    const bullets = rec.items.map((item, idx) => {
+        const reasonStr = item.reasons.length > 0 ? item.reasons.join(", ") : "Planlı çalışma";
+        return `${idx + 1}. [${item.task.course}] ${item.task.text} — ${reasonStr} (~${item.pomodoros} Pomodoro)`;
+    });
+
+    appendAiMessage("user", "Bugün önce hangi göreve çalışmalıyım?");
+    appendAiMessage("assistant", rec.body, {
+        title: rec.title,
+        bullets,
+        actionButton: rec.items.length > 0
+            ? {
+                label: `⏱️ 1. Görevle Odaklan (${rec.items[0].task.course})`,
+                onClick: () => openFocusTimer(rec.items[0].task.id)
+            }
+            : null
+    });
+}
+
+// Akademik özet yanıtını sohbet penceresinde gösterir
+function showAiSummary() {
+    toggleAiPanel(true);
+    const summaryText = buildAcademicSummary();
+    appendAiMessage("user", "Akademik durumumu özetle.");
+    appendAiMessage("assistant", summaryText, { title: "📊 AkademiAI Dönem Özeti" });
+}
+
+// İsteğe bağlı Google Gemini API çağrısı (yalnızca kullanıcı kendi API anahtarını girerse)
+async function queryGeminiIfConfigured(userPrompt) {
+    if (!aiState.apiKey) return null;
+
+    const compactTasks = state.tasks.slice(0, 15).map(t => ({
+        baslik: t.text,
+        ders: t.course,
+        tur: (TASK_TYPES[t.type] && TASK_TYPES[t.type].label) || t.type,
+        teslim: t.dueDate || "belirtilmedi",
+        oncelik: t.priority,
+        tamamlandi: t.completed
+    }));
+
+    const systemContext = [
+        "Sen AkademiPlan öğrenci görev takip uygulamasının Türkçe konuşan Akıllı Akademik Asistanısın.",
+        "Kısa, net, motive edici ve öğrencinin gerçek görev listesine dayalı yanıtlar ver.",
+        `Bugünün tarihi: ${formatDateString(new Date())}`,
+        `Öğrencinin görevleri: ${JSON.stringify(compactTasks)}`,
+        `Öğrenci sorusu: ${userPrompt}`
+    ].join("\n");
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(aiState.apiKey)}`;
+    const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: systemContext }] }]
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    return reply ? reply.trim() : null;
+}
+
+// Yerel Akıllı Akademik Motor (API anahtarı olmadan her zaman %100 çevrimdışı/GitHub Pages uyumlu)
+function generateLocalAiReply(userText) {
+    const q = userText.toLocaleLowerCase("tr-TR");
+
+    // 1. Eğer cümle görev ekleme komutu gibi görünüyorsa doğal dil ayrıştırıcıyı kullan
+    if (/(ekle|olu[sş]tur|kaydet)\b/i.test(q) && q.split(/\s+/).length >= 3) {
+        const parsed = parseNaturalLanguageTask(userText);
+        if (parsed) {
+            const created = addTask(parsed.text, parsed.course, parsed.type, parsed.dueDate, parsed.priority, parsed.notes);
+            if (created) {
+                const typeLabel = (TASK_TYPES[parsed.type] && TASK_TYPES[parsed.type].label) || "Ödev";
+                const priLabel = (PRIORITIES[parsed.priority] && PRIORITIES[parsed.priority].label) || "Normal";
+                return {
+                    title: "✅ AI Komutundan Görev Oluşturuldu",
+                    text: `"${created.text}" görevi otomatik ayrıştırılarak listeye eklendi.`,
+                    bullets: [
+                        `📚 Ders: ${created.course}`,
+                        `📂 Tür: ${typeLabel} | Öncelik: ${priLabel}`,
+                        `📅 Teslim: ${parsed.dateLabel}`
+                    ]
+                };
+            }
+        }
+    }
+
+    // 2. Geciken veya kurtarma planı soruları
+    if (/(gecik|kurtar|acil|yakla[sş]|yetiş|yetis)/i.test(q)) {
+        const active = state.tasks.filter(t => !t.completed);
+        const overdue = active.filter(t => t.dueDate && getDaysDifference(t.dueDate) < 0);
+        const urgent = active.filter(t => t.dueDate && getDaysDifference(t.dueDate) >= 0 && getDaysDifference(t.dueDate) <= 3);
+
+        if (overdue.length === 0 && urgent.length === 0) {
+            return {
+                title: "✨ Acil Risk Bulunmuyor",
+                text: "Şu anda gecikmiş veya 3 gün içinde teslimi olan acil bir görevin yok. Planlı devam edebilirsin!"
+            };
+        }
+
+        const bullets = [
+            ...overdue.map(t => `🚨 GECİKEN: [${t.course}] ${t.text} (${Math.abs(getDaysDifference(t.dueDate))} gün geçti)`),
+            ...urgent.map(t => {
+                const d = getDaysDifference(t.dueDate);
+                return `⏰ ACİL: [${t.course}] ${t.text} (${d === 0 ? "Bugün son gün!" : `${d} gün kaldı`})`;
+            })
+        ];
+
+        return {
+            title: "🚨 Akademik Kurtarma Planı",
+            text: "Önce gecikmiş ödevleri kısa 25 dk odak bloklarıyla kapatıp ardından yaklaşan teslimlere geçmelisin:",
+            bullets
+        };
+    }
+
+    // 3. Öncelik / ne çalışmalıyım soruları
+    if (/([oö]ncelik|ne\s*[cç]al[ıi][sş]|hangisi|bug[uü]n\s*ne|plan\s*yap)/i.test(q)) {
+        const rec = buildSmartRecommendations();
+        return {
+            title: rec.title,
+            text: rec.body,
+            bullets: rec.items.map((item, idx) => (
+                `${idx + 1}. [${item.task.course}] ${item.task.text} (${item.reasons.join(", ") || "Planlı"})`
+            ))
+        };
+    }
+
+    // 4. Özet / istatistik / durum soruları
+    if (/([oö]zet|durum|istatistik|kaç|kac|y[uü]zde|rapor)/i.test(q)) {
+        return {
+            title: "📊 Akademik Durum Özeti",
+            text: buildAcademicSummary()
+        };
+    }
+
+    // 5. Odaklanma / Pomodoro / motivasyon soruları
+    if (/(odak|pomodoro|verim|tavsiye|motive|motivasyon|dikkat)/i.test(q)) {
+        return {
+            title: "⏱️ Verimli Çalışma Tavsiyesi",
+            text: "En zorlandığın görevi 25 dakikalık tek bir Pomodoro bloğuna bölerek başla. Görev kartındaki saat (⏱️) butonuna tıklayıp zamanlayıcıyı başlatabilir, 5 dakikalık molada ekrandan uzaklaşarak zihnini tazeleyebilirsin."
+        };
+    }
+
+    // 6. Belirli bir ders adı geçiyorsa o derse ait görevleri listele
+    const matchedCourse = state.tasks
+        .map(t => t.course)
+        .find(c => c && q.includes(c.toLocaleLowerCase("tr-TR")));
+    if (matchedCourse) {
+        const courseTasks = state.tasks.filter(t => t.course === matchedCourse);
+        return {
+            title: `📚 ${matchedCourse} Dersi Görevleri`,
+            text: `Bu ders için toplam ${courseTasks.length} kayıt bulundu:`,
+            bullets: courseTasks.map(t => `${t.completed ? "✅" : "⏳"} ${t.text} (${t.dueDate || "Tarihsiz"})`)
+        };
+    }
+
+    // 7. Genel yardımcı yanıt
+    return {
+        title: "🤖 AkademiAI Yardım",
+        text: "Bana şu tür komutlar ve sorular yazabilirsin:",
+        bullets: [
+            "\"Bugün önce hangi göreve çalışmalıyım?\"",
+            "\"Geciken ve acil görevlerim için kurtarma planı yap\"",
+            "\"Akademik durumumu özetle\"",
+            "\"Yarın için Matematik 1 ödevi yüksek öncelikle ekle\""
+        ]
+    };
+}
+
+// Sohbet formundan gönderilen soruyu işler
+async function handleAiChatSubmit(rawInput) {
+    const prompt = (rawInput || "").trim();
+    if (!prompt || aiState.isBusy) return;
+
+    appendAiMessage("user", prompt);
+    aiState.isBusy = true;
+    if (elements.aiChatSendBtn) {
+        elements.aiChatSendBtn.disabled = true;
+        elements.aiChatSendBtn.textContent = "...";
+    }
+
+    const thinkingNode = appendAiMessage("assistant", "Görevlerin analiz ediliyor...", { title: "✨ Düşünüyor" });
+
+    try {
+        let handled = false;
+        if (aiState.apiKey && !/(ekle|olu[sş]tur|kaydet)\b/i.test(prompt)) {
+            const cloudReply = await queryGeminiIfConfigured(prompt);
+            if (cloudReply) {
+                if (thinkingNode) thinkingNode.remove();
+                appendAiMessage("assistant", cloudReply, { title: "✨ Gemini AI Yanıtı" });
+                handled = true;
+            }
+        }
+
+        if (!handled) {
+            const localReply = generateLocalAiReply(prompt);
+            if (thinkingNode) thinkingNode.remove();
+            appendAiMessage("assistant", localReply.text, {
+                title: localReply.title,
+                bullets: localReply.bullets
+            });
+        }
+    } catch (_) {
+        const fallback = generateLocalAiReply(prompt);
+        if (thinkingNode) thinkingNode.remove();
+        appendAiMessage(
+            "assistant",
+            `${fallback.text}\n\n(Not: Harici API yanıt veremediği için yerleşik Akıllı Akademik Motor yanıtı gösterildi.)`,
+            { title: fallback.title, bullets: fallback.bullets }
+        );
+    } finally {
+        aiState.isBusy = false;
+        if (elements.aiChatSendBtn) {
+            elements.aiChatSendBtn.disabled = false;
+            elements.aiChatSendBtn.textContent = "Gönder";
+        }
+    }
+}
+
+// Sayfadaki Doğal Dilden Görev Oluşturma formunu işler
+function handleAiNaturalFormSubmit(rawCommand) {
+    const command = (rawCommand || "").trim();
+    if (!command) {
+        showToast("Lütfen AI için bir görev cümlesi yazın!");
+        return;
+    }
+
+    const parsed = parseNaturalLanguageTask(command);
+    if (!parsed) return;
+
+    const created = addTask(
+        parsed.text,
+        parsed.course,
+        parsed.type,
+        parsed.dueDate,
+        parsed.priority,
+        parsed.notes
+    );
+    if (!created) return;
+
+    const typeInfo = TASK_TYPES[created.type] || TASK_TYPES.odev;
+    const priInfo = PRIORITIES[created.priority] || PRIORITIES.medium;
+
+    if (elements.aiInlineFeedback) {
+        elements.aiInlineFeedback.hidden = false;
+        elements.aiInlineFeedback.textContent = `✨ AI Ayrıştırdı ve Ekledi: "${created.text}" • 📚 ${created.course} • ${typeInfo.icon} ${typeInfo.label} • ${priInfo.icon} ${priInfo.label} • 📅 ${parsed.dateLabel}`;
+    }
+
+    confetti.burst(false);
+}
+
+// ============================================================================
 // 12. ANA ARAYÜZ ÇİZİM FONKSİYONU (RENDER TASKS)
 // ============================================================================
 
@@ -1226,9 +1981,16 @@ function renderTasks() {
         }
         contentDiv.appendChild(badgesContainer);
 
-        // Aksiyon Butonları Kapsayıcısı (Odaklan + Düzenle + Sil)
+        // Aksiyon Butonları Kapsayıcısı (AI Planla + Odaklan + Düzenle + Sil)
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "task-actions";
+
+        // AI Çalışma Planı Butonu
+        const aiBtn = document.createElement("button");
+        aiBtn.className = "ai-plan-btn";
+        aiBtn.setAttribute("aria-label", "Bu görev için AI çalışma planı oluştur");
+        aiBtn.title = "✨ AI Çalışma Planı Oluştur";
+        aiBtn.textContent = "✨";
 
         // Odaklan Butonu (Zamanlayıcı Simgesi)
         const focusBtn = document.createElement("button");
@@ -1267,6 +2029,7 @@ function renderTasks() {
             </svg>
         `;
 
+        actionsDiv.appendChild(aiBtn);
         actionsDiv.appendChild(focusBtn);
         actionsDiv.appendChild(editBtn);
         actionsDiv.appendChild(deleteBtn);
@@ -1344,6 +2107,12 @@ function initEventListeners() {
 
         const taskId = item.dataset.id;
 
+        // AI Planla butonuna tıklandıysa
+        if (e.target.closest(".ai-plan-btn")) {
+            openAiPlanForTask(taskId);
+            return;
+        }
+
         // Odaklan butonuna tıklandıysa
         if (e.target.closest(".focus-btn")) {
             openFocusTimer(taskId);
@@ -1400,11 +2169,17 @@ function initEventListeners() {
         });
     }
 
-    // ESC tuşuna basıldığında modalı kapat, "/" tuşuyla arama kutusuna odaklan
+    // ESC tuşuna basıldığında modalı veya AI panelini kapat, "/" tuşuyla arama kutusuna odaklan
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && elements.editModal.classList.contains("active")) {
-            closeEditModal();
-            return;
+        if (e.key === "Escape") {
+            if (elements.editModal.classList.contains("active")) {
+                closeEditModal();
+                return;
+            }
+            if (elements.aiPanel && !elements.aiPanel.hidden) {
+                toggleAiPanel(false);
+                return;
+            }
         }
 
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
@@ -1520,6 +2295,76 @@ function initEventListeners() {
         elements.themeToggle.addEventListener("click", toggleTheme);
     }
 
+    // AkademiAI Yapay Zekâ Asistanı Etkileşimleri
+    if (elements.aiOpenBtn) {
+        elements.aiOpenBtn.addEventListener("click", () => toggleAiPanel());
+    }
+    if (elements.aiChatToggleBtn) {
+        elements.aiChatToggleBtn.addEventListener("click", () => toggleAiPanel());
+    }
+    if (elements.aiCloseBtn) {
+        elements.aiCloseBtn.addEventListener("click", () => toggleAiPanel(false));
+    }
+    if (elements.aiRecommendBtn) {
+        elements.aiRecommendBtn.addEventListener("click", showAiRecommendations);
+    }
+    if (elements.aiSummaryBtn) {
+        elements.aiSummaryBtn.addEventListener("click", showAiSummary);
+    }
+    if (elements.aiNaturalForm) {
+        elements.aiNaturalForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            handleAiNaturalFormSubmit(elements.aiNaturalInput.value);
+            elements.aiNaturalInput.value = "";
+        });
+    }
+    if (elements.aiChatForm) {
+        elements.aiChatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const msg = elements.aiChatInput.value;
+            elements.aiChatInput.value = "";
+            handleAiChatSubmit(msg);
+        });
+    }
+    elements.aiChipBtns.forEach(chip => {
+        chip.addEventListener("click", () => {
+            handleAiChatSubmit(chip.dataset.prompt || chip.textContent);
+        });
+    });
+    if (elements.aiSettingsToggleBtn && elements.aiSettingsBar) {
+        elements.aiSettingsToggleBtn.addEventListener("click", () => {
+            elements.aiSettingsBar.hidden = !elements.aiSettingsBar.hidden;
+            if (!elements.aiSettingsBar.hidden && elements.aiApiKeyInput) {
+                elements.aiApiKeyInput.value = aiState.apiKey;
+                elements.aiApiKeyInput.focus();
+            }
+        });
+    }
+    if (elements.aiSaveKeyBtn && elements.aiApiKeyInput) {
+        elements.aiSaveKeyBtn.addEventListener("click", () => {
+            const key = elements.aiApiKeyInput.value.trim();
+            aiState.apiKey = key;
+            if (key) {
+                localStorage.setItem(AI_KEY_STORAGE, key);
+                showToast("Gemini API anahtarı kaydedildi ✨");
+            } else {
+                localStorage.removeItem(AI_KEY_STORAGE);
+                showToast("Yerel Akıllı Akademik Motor kullanılıyor.");
+            }
+            updateAiModeBadge();
+            if (elements.aiSettingsBar) elements.aiSettingsBar.hidden = true;
+        });
+    }
+    if (elements.aiClearKeyBtn) {
+        elements.aiClearKeyBtn.addEventListener("click", () => {
+            aiState.apiKey = "";
+            localStorage.removeItem(AI_KEY_STORAGE);
+            if (elements.aiApiKeyInput) elements.aiApiKeyInput.value = "";
+            updateAiModeBadge();
+            showToast("API anahtarı temizlendi; yerleşik AI motoru aktif.");
+        });
+    }
+
     // Yönetim Paneli veya başka bir sekme üzerinden yapılan değişiklikleri anlık senkronize et
     window.addEventListener("storage", (e) => {
         if (e.key === "akademiplan_tasks") {
@@ -1551,6 +2396,7 @@ window.setStatusFilter = setStatusFilter;
 document.addEventListener("DOMContentLoaded", () => {
     applyTheme(state.theme);      // Kayıtlı temayı uygula
     updateDateHeader();          // Güncel tarihi yaz
+    updateAiModeBadge();         // AI motor durum rozetini güncelle
     initEventListeners();        // Buton dinleyicilerini başlat
     renderTasks();               // Görevleri, sayaçları ve uyarıları ekrana çiz
 });
