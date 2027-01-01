@@ -53,6 +53,20 @@ AkademiPlan projesi; temel görev takibi, yönetim paneli (CRUD), arama/filtrele
 
 ---
 
+### 14. AkademiAI Öncelik Seçimi ve Türkçe Doğal Dil Başlık İyileştirmesi (1 Ocak 2027)
+
+**Yapay Zekâya Sorduğum Soru:**  
+Yapay zekâ ile görev eklerken (*ör. "6 Ocak proje ödevi"*) yanından manuel öncelik seçebileceğim bir alan da olsun; ayrıca önceliği elle cümle içinde yazdığımda bu kelimeler görev adına eklenmesin.
+
+**Yapay Zekânın Verdiği Cevap:**  
+* AI görev ekleme çubuğuna **🤖 Öncelik: Otomatik (AI)**, **🔴 Yüksek**, **🟡 Normal** ve **🟢 Düşük** seçeneklerini sunan `#aiPrioritySelect` açılır listesi eklendi.
+* `parseNaturalLanguageTask` fonksiyonundaki Türkçe karakter sınırları (`hasPhrase`, `stripPhrase`) güncellenerek cümlede geçen *"yüksek"*, *"öncelik yüksek"*, *"normal"*, *"düşük"*, *"acil"*, *"tarihli"* gibi ifadelerin görev başlığına karışması engellendi.
+
+**Sonuç:**  
+Kullanıcı ister yapay zekânın otomatik tespitini kullanabilir ister önceliği seçiciden belirleyebilir; görev isimleri ise her iki durumda da temiz ve düzenli oluşturulur.
+
+---
+
 ## 📜 Önceki Geliştirme Aşamaları Özeti
 
 ### 1. Giriş: Temel Kodların Birleştirilmesi ve Hataların Giderilmesi (5 Kasım 2026)

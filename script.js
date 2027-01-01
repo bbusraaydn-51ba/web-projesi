@@ -219,6 +219,7 @@ const elements = {
     aiOpenBtn: document.getElementById("aiOpenBtn"),
     aiNaturalForm: document.getElementById("aiNaturalForm"),
     aiNaturalInput: document.getElementById("aiNaturalInput"),
+    aiPrioritySelect: document.getElementById("aiPrioritySelect"),
     aiNaturalBtn: document.getElementById("aiNaturalBtn"),
     aiInlineFeedback: document.getElementById("aiInlineFeedback"),
     aiRecommendBtn: document.getElementById("aiRecommendBtn"),
@@ -1181,7 +1182,7 @@ function buildStudyPlanData(title, course, type, priority) {
 }
 
 // Doğal Türkçe cümleden görev alanlarını otomatik ayrıştıran AI NLP fonksiyonu
-function parseNaturalLanguageTask(rawText) {
+function parseNaturalLanguageTask(rawText, overridePriority = "auto") {
     const original = (rawText || "").trim();
     if (!original) return null;
 
@@ -1195,6 +1196,16 @@ function parseNaturalLanguageTask(rawText) {
         return formatDateString(d);
     };
 
+    // Türkçe karakterleri bozmadan kelime sınırıyla eşleşip temizleyen yardımcı
+    const stripPhrase = (text, patternSource) => {
+        const re = new RegExp(`(^|[\\s,.;:!?()\\-])(?:${patternSource})(?=$|[\\s,.;:!?()\\-])`, "gi");
+        return text.replace(re, "$1");
+    };
+    const hasPhrase = (text, patternSource) => {
+        const re = new RegExp(`(^|[\\s,.;:!?()\\-])(?:${patternSource})(?=$|[\\s,.;:!?()\\-])`, "i");
+        return re.test(text);
+    };
+
     // 1. Tarih ayrıştırma
     let dueDate = "";
     let dateLabel = "Tarih belirtilmedi";
@@ -1203,7 +1214,7 @@ function parseNaturalLanguageTask(rawText) {
     const trDateMatch = working.match(/\b(\d{1,2})[./](\d{1,2})(?:[./](20\d{2}))?\b/);
     const inDaysMatch = working.match(/\b(\d{1,2})\s*g[uü]n\s*sonra(?:ya|ki|si|s[ıi])?\b/i);
     const inWeeksMatch = working.match(/\b(\d{1,2})\s*hafta\s*sonra(?:ya)?\b/i);
-    const monthNameMatch = working.match(/\b(\d{1,2})\s+(ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik)\b/i);
+    const monthNameMatch = working.match(/(?:^|[\s,.;:!?()\-])(\d{1,2})\s+(ocak|[şs]ubat|mart|nisan|may[ıi]s|haziran|temmuz|a[ğg]ustos|eyl[uü]l|ekim|kas[ıi]m|aral[ıi]k)(?:\s*(?:tarihli|tarihine|tarihinde|i[cç]in|son\s*g[uü]n))?(?=$|[\s,.;:!?()\-])/i);
 
     if (isoMatch) {
         dueDate = isoMatch[1];
@@ -1234,43 +1245,50 @@ function parseNaturalLanguageTask(rawText) {
         const monthName = monthNameMatch[2].toLocaleLowerCase("tr-TR");
         const monthIdx = TR_MONTHS[monthName];
         if (monthIdx !== undefined) {
-            let year = now.getFullYear();
+            const year = now.getFullYear();
             const candidate = new Date(year, monthIdx, day);
             if (candidate < now) candidate.setFullYear(year + 1);
             dueDate = formatDateString(candidate);
             dateLabel = `${day} ${monthNameMatch[2]} (${dueDate})`;
         }
         working = working.replace(monthNameMatch[0], " ");
-    } else if (/\bbug[uü]n\b/i.test(working)) {
+    } else if (hasPhrase(working, "bug[uü]n(?:\\s*i[cç]in|\\s*e)?")) {
         dueDate = addDays(0);
         dateLabel = `Bugün (${dueDate})`;
-        working = working.replace(/\bbug[uü]n(?:\s*i[cç]in|\s*e)?\b/i, " ");
-    } else if (/\byar[ıi]n\b/i.test(working)) {
+        working = stripPhrase(working, "bug[uü]n(?:\\s*i[cç]in|\\s*e)?");
+    } else if (hasPhrase(working, "yar[ıi]n(?:\\s*i[cç]in|\\s*a)?")) {
         dueDate = addDays(1);
         dateLabel = `Yarın (${dueDate})`;
-        working = working.replace(/\byar[ıi]n(?:\s*i[cç]in|\s*a)?\b/i, " ");
-    } else if (/\b[oö]b[uü]r\s*g[uü]n\b/i.test(working)) {
+        working = stripPhrase(working, "yar[ıi]n(?:\\s*i[cç]in|\\s*a)?");
+    } else if (hasPhrase(working, "[oö]b[uü]r\\s*g[uü]n(?:\\s*i[cç]in)?")) {
         dueDate = addDays(2);
         dateLabel = `2 gün sonra (${dueDate})`;
-        working = working.replace(/\b[oö]b[uü]r\s*g[uü]n(?:\s*i[cç]in)?\b/i, " ");
-    } else if (/\b(haftaya|gelecek\s*hafta)\b/i.test(working)) {
+        working = stripPhrase(working, "[oö]b[uü]r\\s*g[uü]n(?:\\s*i[cç]in)?");
+    } else if (hasPhrase(working, "(?:haftaya|gelecek\\s*hafta)(?:\\s*i[cç]in)?")) {
         dueDate = addDays(7);
         dateLabel = `Haftaya (${dueDate})`;
-        working = working.replace(/\b(haftaya|gelecek\s*hafta)(?:\s*i[cç]in)?\b/i, " ");
+        working = stripPhrase(working, "(?:haftaya|gelecek\\s*hafta)(?:\\s*i[cç]in)?");
     }
 
-    // 2. Öncelik ayrıştırma
+    // 2. Öncelik ayrıştırma ve öncelik kelimelerini görev isminden temizleme
+    const highPriorityPattern = "(?:[oö]nceli(?:[ğg]i|k)\\s*(?:olarak\\s*)?y[uü]ksek|y[uü]ksek\\s*(?:[oö]ncelik(?:le|li)?|seviye(?:de|li)?)|y[uü]ksek|acil(?:\\s*olarak)?|kritik|[oö]nemli|hemen)";
+    const lowPriorityPattern = "(?:[oö]nceli(?:[ğg]i|k)\\s*(?:olarak\\s*)?d[uü][sş][uü]k|d[uü][sş][uü]k\\s*(?:[oö]ncelik(?:le|li)?|seviye(?:de|li)?)|d[uü][sş][uü]k|acelesi\\s*yok|rahat)";
+    const medPriorityPattern = "(?:[oö]nceli(?:[ğg]i|k)\\s*(?:olarak\\s*)?(?:normal|orta)|(?:normal|orta)\\s*(?:[oö]ncelik(?:le|li)?|seviye(?:de|li)?)|normal|orta)";
+
     let priority = "medium";
-    if (/(y[uü]ksek\s*[oö]ncelik(?:le|li)?|acil(?:\s*olarak)?|kritik|[oö]nemli|hemen)/i.test(working)) {
+    if (hasPhrase(working, highPriorityPattern)) {
         priority = "high";
-        working = working.replace(/(y[uü]ksek\s*[oö]ncelik(?:le|li)?|acil(?:\s*olarak)?|kritik|[oö]nemli|hemen)/gi, " ");
-    } else if (/(d[uü][sş][uü]k\s*[oö]ncelik(?:le|li)?|rahat|acelesi\s*yok)/i.test(working)) {
+    } else if (hasPhrase(working, lowPriorityPattern)) {
         priority = "low";
-        working = working.replace(/(d[uü][sş][uü]k\s*[oö]ncelik(?:le|li)?|rahat|acelesi\s*yok)/gi, " ");
-    } else if (/normal\s*[oö]ncelik(?:le|li)?/i.test(working)) {
+    } else if (hasPhrase(working, medPriorityPattern)) {
         priority = "medium";
-        working = working.replace(/normal\s*[oö]ncelik(?:le|li)?/gi, " ");
     }
+
+    // Kullanıcının elle yazdığı tüm öncelik kelimelerini temizle (görev adına karışmasın)
+    working = stripPhrase(working, highPriorityPattern);
+    working = stripPhrase(working, lowPriorityPattern);
+    working = stripPhrase(working, medPriorityPattern);
+    working = stripPhrase(working, "[oö]nceli(?:[ğg]i|k|kle|kli)|olarak|tarihli|tarihine|tarihinde");
 
     // 3. Görev türü ayrıştırma
     let type = "odev";
@@ -1283,6 +1301,11 @@ function parseNaturalLanguageTask(rawText) {
         type = "rapor";
     } else if (/(sunum|slayt|seminer)/i.test(original)) {
         type = "sunum";
+    }
+
+    // Kullanıcı AI yanındaki öncelik kutusundan manuel seçim yaptıysa onu uygula
+    if (overridePriority && overridePriority !== "auto") {
+        priority = overridePriority;
     }
 
     // 4. Ders adı ayrıştırma (mevcut dersler + bilinen dersler + "<Ders> dersi")
@@ -1302,11 +1325,11 @@ function parseNaturalLanguageTask(rawText) {
     }
 
     if (!detectedCourse) {
-        const explicitCourseMatch = original.match(/([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s]{2,24}?)\s+dersi(?:'?n(?:i|e|de|den)?)?\b/i);
+        const explicitCourseMatch = original.match(/([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s]{2,24}?)\s+dersi(?:'?n(?:i|e|de|den)?)?(?=$|[\s,.;:!?()\-])/i);
         if (explicitCourseMatch) {
             detectedCourse = explicitCourseMatch[1].trim();
         } else {
-            const firstTwoWords = working.replace(/\b(i[cç]in|ekle|olu[sş]tur|kaydet|yaz|var|laz[ıi]m)\b/gi, "").trim().split(/\s+/);
+            const firstTwoWords = stripPhrase(working, "i[cç]in|ekle|olu[sş]tur|kaydet|yaz|var|laz[ıi]m").trim().split(/\s+/);
             if (firstTwoWords.length >= 2 && /^(matematik|fizik|kimya|biyoloji|t[uü]rk[cç]e|tarih|ingilizce|algoritma|veritaban[ıi]|web|yaz[ıi]l[ıi]m|yapay)/i.test(firstTwoWords[0])) {
                 detectedCourse = /^\d+$/.test(firstTwoWords[1]) ? `${firstTwoWords[0]} ${firstTwoWords[1]}` : firstTwoWords[0];
             }
@@ -1316,8 +1339,10 @@ function parseNaturalLanguageTask(rawText) {
     const finalCourse = detectedCourse || "Genel Ders";
 
     // 5. Başlık temizleme
-    let cleanedTitle = working
-        .replace(/\b(i[cç]in|g[oö]revi(?:ni)?|kayd[ıi](?:n[ıi])?|ekle|olu[sş]tur|kaydet|planla|teslimi?\s*var)\b/gi, " ")
+    let cleanedTitle = stripPhrase(
+        working,
+        "i[cç]in|g[oö]revi(?:ni)?|kayd[ıi](?:n[ıi])?|ekle|olu[sş]tur|kaydet|planla|teslimi?\\s*var|olsun"
+    )
         .replace(/\s{2,}/g, " ")
         .replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, "")
         .trim();
@@ -1786,14 +1811,14 @@ async function handleAiChatSubmit(rawInput) {
 }
 
 // Sayfadaki Doğal Dilden Görev Oluşturma formunu işler
-function handleAiNaturalFormSubmit(rawCommand) {
+function handleAiNaturalFormSubmit(rawCommand, selectedPriority = "auto") {
     const command = (rawCommand || "").trim();
     if (!command) {
         showToast("Lütfen AI için bir görev cümlesi yazın!");
         return;
     }
 
-    const parsed = parseNaturalLanguageTask(command);
+    const parsed = parseNaturalLanguageTask(command, selectedPriority);
     if (!parsed) return;
 
     const created = addTask(
@@ -2314,7 +2339,8 @@ function initEventListeners() {
     if (elements.aiNaturalForm) {
         elements.aiNaturalForm.addEventListener("submit", (e) => {
             e.preventDefault();
-            handleAiNaturalFormSubmit(elements.aiNaturalInput.value);
+            const selectedPri = elements.aiPrioritySelect ? elements.aiPrioritySelect.value : "auto";
+            handleAiNaturalFormSubmit(elements.aiNaturalInput.value, selectedPri);
             elements.aiNaturalInput.value = "";
         });
     }

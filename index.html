@@ -311,10 +311,16 @@
                             type="text"
                             id="aiNaturalInput"
                             class="ai-natural-input"
-                            placeholder="Örn: Yarın için Fizik 1 vize tekrarını yüksek öncelikle ekle"
+                            placeholder="Örn: 6 Ocak Fizik 1 proje ödevi (önceliği yandan seçebilir veya yazabilirsiniz)"
                             autocomplete="off"
                             aria-label="Doğal dille görev komutu yazın"
                         >
+                        <select id="aiPrioritySelect" class="ai-priority-select" aria-label="AI Görev Önceliği" title="Öncelik Seçimi">
+                            <option value="auto" selected>🤖 Öncelik: Otomatik (AI)</option>
+                            <option value="high">🔴 Yüksek Öncelik</option>
+                            <option value="medium">🟡 Normal Öncelik</option>
+                            <option value="low">🟢 Düşük Öncelik</option>
+                        </select>
                         <button type="submit" id="aiNaturalBtn" class="ai-generate-btn">
                             <span>✨</span>
                             <span>AI ile Görev Oluştur</span>

@@ -3036,6 +3036,25 @@ body {
     color: var(--text-muted);
 }
 
+.ai-priority-select {
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-size: 0.82rem;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.ai-priority-select:hover,
+.ai-priority-select:focus {
+    border-color: var(--primary);
+}
+
 .ai-generate-btn {
     display: inline-flex;
     align-items: center;
@@ -3420,6 +3439,10 @@ body {
     .ai-input-wrap {
         flex-wrap: wrap;
         padding: 8px;
+    }
+
+    .ai-priority-select {
+        width: 100%;
     }
 
     .ai-generate-btn {
